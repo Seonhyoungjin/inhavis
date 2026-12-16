@@ -124,7 +124,7 @@ table.cmp th{color:var(--mute);font-weight:normal}
   .modal .box{width:92vw}
 }
 .secbar{background:#1a1030;border:1px solid #6d28d9;color:#ddd6fe;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5}
-.zoom .zrow{display:flex;gap:10px;font-size:12.5px;margin:3px 0}.zoom .zrow span{color:var(--mute);min-width:52px}
+.zoom .zrow,.offc .zrow{display:flex;gap:10px;font-size:12.5px;margin:3px 0}.zoom .zrow span,.offc .zrow span{color:var(--mute);min-width:52px}
 .place{border-top:1px solid var(--line);padding:6px 0}.place:first-of-type{border-top:none}
 .km{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.km span{font-size:11px;background:#0b2440;border-radius:8px;padding:1px 6px}
 .km2{font-size:11px;color:var(--mute)}.km2 a{color:var(--cy)}
@@ -135,6 +135,13 @@ table.cmp th{color:var(--mute);font-weight:normal}
 .tk{border-top:1px solid var(--line);padding:8px 0}.tk:first-of-type{border-top:none}.tkh{font-size:13px}.own{font-size:12px;margin-left:4px}.sts{font-size:11px;color:var(--mute);margin-left:4px}
 .stp{display:block;font-size:12.5px;margin:3px 0;cursor:pointer}.stp.ok{color:var(--mute);text-decoration:line-through}.stp.late{color:#fca5a5}.stp small{color:var(--mute)}.stp .nt{color:var(--ok)}
 .tkf{font-size:11px;color:var(--mute);margin-top:3px}.esc{border-color:#a16207}
+.calh{font-size:12px;color:var(--cy);margin:6px 0 4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:11px;text-align:center}
+.cal b{color:var(--mute);font-weight:500}.cd{border:1px solid var(--line);border-radius:6px;min-height:34px;padding:2px}
+.cd span{display:block;font-size:11px;line-height:1.2}.cd i{color:#f87171;font-style:normal;font-size:9px}
+.cd.td{border-color:var(--cy)}.cd.off{background:#14321f}.cd.zm{background:#0b2440}.cd.off.zm{background:linear-gradient(135deg,#14321f 50%,#0b2440 50%)}
+.small2{font-size:11px;color:var(--mute);margin-top:6px}.evr{font-size:12px;border-top:1px solid var(--line);padding:5px 0}.evr span{color:var(--mute);font-size:11px}
+.offc{border-color:#15803d}
 </style>
 </head>
 <body>
@@ -268,7 +275,7 @@ function renderSide(){
   const chips={all:['@자비스 팀장 정하자','@자비스 이번 주 체크인 시작해줘','@자비스 이번 주 요약해줘','@자비스 할 일 마감 알려줘'],
     files:['@자비스 견적서 핵심만 알려줘','(파일을 끌어다 놓아 보세요)'],
     ask:['@자비스 싱가포르 바이어 결제 조건이 뭐였지?','@자비스 원산지증명서 필요해?','@자비스 스파링 시작해줘','@자비스 기억해: 대만 바이어는 샘플 2주 전 요청'],
-    sched:['@자비스 할 일 보드 보여줘','@자비스 무임승차 점검해줘','@자비스 다음 주 회의 잡아줘','@자비스 줌 예약해줘','@자비스 오프라인으로 만나자. 어디가 좋아?','@자비스 내 출발역 송내역','@자비스 할 일: 발표 대본 초안 @도윤 12/24','@자비스 쇼피 광고 vs 틱톡샵 결정 도와줘'],
+    sched:['@자비스 팀 캘린더 보여줘','@자비스 할 일 보드 보여줘','@자비스 무임승차 점검해줘','@자비스 다음 주 회의 잡아줘','@자비스 줌 예약해줘','@자비스 오프라인으로 만나자. 어디가 좋아?','@자비스 내 출발역 송내역','@자비스 할 일: 발표 대본 초안 @도윤 12/24','@자비스 쇼피 광고 vs 틱톡샵 결정 도와줘'],
     secret:['@자비스 솔직히 FOB가 뭔지 아직 모르겠어','@자비스 익명으로 전달해줘: 회의가 너무 길어서 30분으로 줄였으면 해요','@자비스 결제 조건 뭐였지?','@자비스 시크릿 대화 다 지워줘']}[S.ch];
   $('#chips').innerHTML=chips.map(t=>`<button class="chip">${esc(t)}</button>`).join('');
 }
@@ -311,6 +318,13 @@ function renderCard(c){
     ${L.done?(L.ok?`<div style="color:var(--ok)">팀장: ${esc(L.done)} (본인 수락)</div>`:`<div class="ans">${esc(L.done)}님이 4표를 받았어요. 본인이 수락해야 확정돼요. <button class="btn" data-lacc="1">수락</button> <button class="btn" data-lacc="0">사양</button></div>`)
     :`<div style="margin-top:6px">${L.cands.map((n,i)=>{const v=L.votes[n]||[];return `<div class="opt"><button data-lvote="${esc(n)}">${esc(n)} 투표</button><div class="bar"><i style="width:${v.length/6*100}%"></i></div><div class="voters">${v.length}/6</div></div>`}).join('')}<button class="btn" data-lvol="1" style="margin-top:6px">✋ 내가 해볼게요 (자원)</button></div>`}
     <div style="font-size:11px;color:var(--mute);margin-top:6px">자비스는 추천만 해요. 투표 4표 + 본인 수락으로 사람이 정해요. 이 표는 팀장을 정한 뒤 바로 숨겨요. (기록은 시연용 예시)</div></div>`}
+  if(c.kind==='offcal'){const e=(S.events||[]).find(x=>x.id===c.id);if(!e)return '';
+    return `<div class="card offc"><h4>📍 오프라인 만남 · 캘린더 등록</h4><div class="zrow"><span>일시</span><b>${esc(fmtDate(new Date(e.start)))} (2시간)</b></div><div class="zrow"><span>장소</span><b>${esc(e.where)}</b></div><div class="km">${(e.per||[]).map(x=>`<span>${esc(x.n)} ${x.km}km</span>`).join('')}</div><div class="zrow"><span>알림</span><b>출발 준비 1시간 전 · 지각하면 #일정에 한 줄</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-evics="${e.id}">📅 내 캘린더에 추가 (.ics)</button><a class="btn" style="text-decoration:none" href="https://map.naver.com/p/search/${encodeURIComponent(e.station)}" target="_blank">🗺 지도</a><button class="btn" data-calshow="1">팀 캘린더 보기</button></div></div>`}
+  if(c.kind==='cal'){const evs=(S.events||[]).slice().sort((a,b)=>a.start-b.start);const now_=new Date();
+    const months=[[now_.getFullYear(),now_.getMonth()]];evs.forEach(e=>{const x=new Date(e.start);if(!months.some(([y,m])=>y===x.getFullYear()&&m===x.getMonth()))months.push([x.getFullYear(),x.getMonth()])});
+    return `<div class="card"><h4>📅 팀 캘린더</h4>${months.map(([y,m])=>calGrid(y,m)).join('')}<div class="small2">📍 오프라인 · 💻 줌 · <i style="color:#f87171;font-style:normal">●</i> 할 일 마감</div>
+    ${evs.map(e=>`<div class="evr"><b>${e.kind==='off'?'📍':'💻'} ${esc(fmtDate(new Date(e.start)))}</b> ${esc(e.title)}<br><span>${esc(e.where||'')}</span></div>`).join('')||'<div class="small2">확정된 회의 없음</div>'}
+    ${evs.length?`<button class="btn" data-calall="1" style="margin-top:6px">📅 팀 일정 전부 내 캘린더에 (.ics)</button>`:''}</div>`}
   if(c.kind==='board'){const ts=S.mem.filter(m=>m.type==='task');
     return `<div class="card"><h4>📋 할 일 보드 · ${ts.length}개</h4>${ts.map(taskRow).join('')}<div style="font-size:11px;color:var(--mute);margin-top:6px">단계 체크는 담당자 본인만, 체크할 때 결과 한 줄을 남겨요. 마지막 단계는 다른 팀원 1명이 검토해야 완료돼요.</div></div>`}
   if(c.kind==='escal'){const f=S.flags[c.id];const t=S.mem.find(m=>m.id===f.task);
@@ -372,6 +386,7 @@ function demoReply(text,who){
   if(/무임|점검/.test(t)) return audit(who);
   if(/보드|진행\s?상황/.test(t)) return showBoard();
   if(/24시간|하루 지나/.test(t)) return escalate(who);
+  if(/캘린더|달력/.test(t)) return showCal();
   if(/출발/.test(t)&&/역/.test(t)) return setHome(t,who);
   if(/줌|zoom|화상|온라인/i.test(t)) return startZoom(who);
   if(/오프라인|대면|만나|만남|장소|어디서/.test(t)) return startPlace(who);
@@ -463,6 +478,7 @@ function startZoom(who){
   const x=nextDate(slot);const r=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join('');
   const mid=`8${r(2)} ${r(4)} ${r(4)}`;const id=uid();
   S.zooms[id]={title:'우리 팀 주간 회의',start:x.getTime(),whenText:fmtDate(x),mid,pw:r(6),link:`https://zoom.us/j/${mid.replace(/ /g,'')} (데모)`};
+  addEvent({id,kind:'zoom',title:'우리 팀 회의 (줌)',start:x.getTime(),where:S.zooms[id].link,memo:`회의 ID ${mid} / 암호 ${S.zooms[id].pw} (시연용 데모 링크)`});
   S.meet.fmtDone='줌';remember({type:'decision',title:'다음 회의 · 줌',content:`${fmtDate(x)} · 회의 ID ${mid}`,by:who,src:'줌 예약'});
   jsay(`줌 회의를 예약했어요. 6명에게 링크를 공유하고, 회의 10분 전에 다시 알려 드릴게요. 회의가 끝나면 녹음 대신 각자 메모를 받아 회의록을 정리해요.`,{card:{kind:'zoom',id}},'sched');
 }
@@ -482,6 +498,24 @@ function setHome(t,who){
   S.home=S.home||{...HOME};S.home[who]=st;save();
   jsay(`${who}님 출발역을 ${st}으로 바꿨어요. 집 주소는 저장하지 않아요. 다음 장소 추천부터 반영할게요.`);
 }
+function addEvent(ev){S.events=S.events||[];S.events=S.events.filter(e=>!(e.start===ev.start&&e.kind===ev.kind));S.events.push(ev);save();}
+function icsOf(evs){const p=n=>String(n).padStart(2,'0');const f=d=>{const x=new Date(d);return `${x.getUTCFullYear()}${p(x.getUTCMonth()+1)}${p(x.getUTCDate())}T${p(x.getUTCHours())}${p(x.getUTCMinutes())}00Z`};
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JARVIS//KO','X-WR-CALNAME:우리 팀 (JARVIS)'];
+  evs.forEach(e=>{L.push('BEGIN:VEVENT',`UID:${e.id}@jarvis`,`DTSTAMP:${f(Date.now())}`,`DTSTART:${f(e.start)}`,`DTEND:${f(e.start+(e.kind==='off'?2:1)*36e5)}`,`SUMMARY:${e.title}`,`LOCATION:${e.where||''}`,`DESCRIPTION:${(e.memo||'').replace(/,/g,'\\,')}`,'BEGIN:VALARM',`TRIGGER:-PT${e.kind==='off'?60:10}M`,'ACTION:DISPLAY',`DESCRIPTION:${e.kind==='off'?'1시간 뒤 오프라인 회의, 출발 준비':'10분 뒤 줌 회의'}`,'END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+function dlIcs(evs,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsOf(evs)],{type:'text/calendar'}));a.download=name;a.click();}
+function showCal(){
+  const evs=(S.events||[]).slice().sort((a,b)=>a.start-b.start);
+  jsay(evs.length?`팀 캘린더예요. 확정된 회의 ${evs.length}개와 할 일 마감을 같이 보여 드릴게요.`:'아직 확정된 만남이 없어요. 회의 시간 투표부터 해 볼까요? 할 일 마감은 달력에 표시해 뒀어요.',{card:{kind:'cal',id:uid()}});
+}
+function calGrid(y,m){const evs=S.events||[];const tasks=S.mem.filter(t=>t.type==='task'&&t.due&&t.status!=='완료');
+  const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),td=new Date();let h=`<div class="calh">${y}년 ${m+1}월</div><div class="cal">`+'일월화수목금토'.split('').map(d=>`<b>${d}</b>`).join('');
+  for(let i=0;i<first.getDay();i++)h+='<div></div>';
+  for(let d=1;d<=days;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const es=evs.filter(e=>{const x=new Date(e.start);return x.getFullYear()===y&&x.getMonth()===m&&x.getDate()===d});const ts=tasks.filter(t=>t.due===ds);
+    const isT=td.getFullYear()===y&&td.getMonth()===m&&td.getDate()===d;
+    h+=`<div class="cd ${isT?'td':''} ${es.some(e=>e.kind==='off')?'off':''} ${es.some(e=>e.kind==='zoom')?'zm':''}">${d}<span>${es.map(e=>e.kind==='off'?'📍':'💻').join('')}${ts.length?'<i>●</i>':''}</span></div>`}
+  return h+'</div>'}
 function downloadIcs(z){
   const p=n=>String(n).padStart(2,'0');const f=d=>{const x=new Date(d);return `${x.getUTCFullYear()}${p(x.getUTCMonth()+1)}${p(x.getUTCDate())}T${p(x.getUTCHours())}${p(x.getUTCMinutes())}00Z`};
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JARVIS//KO','BEGIN:VEVENT',`UID:${uid()}@jarvis`,`DTSTAMP:${f(Date.now())}`,`DTSTART:${f(z.start)}`,`DTEND:${f(z.start+36e5)}`,`SUMMARY:${z.title} (줌)`,`LOCATION:${z.link}`,`DESCRIPTION:회의 ID ${z.mid} / 암호 ${z.pw} (시연용 데모 링크)`,'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:10분 뒤 팀 회의','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -549,7 +583,11 @@ document.addEventListener('click',e=>{
     Object.keys(p.votes).forEach(k=>p.votes[k]=(p.votes[k]||[]).filter(x=>x!==n));(p.votes[i]=p.votes[i]||[]).push(n);
     const w=Object.entries(p.votes).find(([k,a])=>a.length>=4);
     if(w){p.done=p.opts[+w[0]];save();renderFeed();
-      if(p.place){remember({type:'decision',title:'오프라인 만남 장소',content:p.done+(p.slot?' · '+fmtDate(nextDate(p.slot)):''),by:'팀',src:'장소 투표'});jsay(`장소는 "${p.done}"로 확정했어요. 지도 링크를 팀 기억에 남겼고, 출발 30분 전에 한 번 더 알려 드릴게요.`);}
+      if(p.place){remember({type:'decision',title:'오프라인 만남 장소',content:p.done+(p.slot?' · '+fmtDate(nextDate(p.slot)):''),by:'팀',src:'장소 투표'});
+        const cd=p.cands.find(c=>c.name===p.done);const slot=p.slot||meetSlot();
+        if(slot){const x=nextDate(slot);const eid=uid();addEvent({id:eid,kind:'off',title:'우리 팀 오프라인 회의',start:x.getTime(),where:`${p.done} (${cd.station})`,station:cd.station,per:cd.per,memo:`지도: https://map.naver.com/p/search/${encodeURIComponent(cd.station)}`});
+          jsay(`장소는 "${p.done}"로 확정했어요. 팀 캘린더에 넣었어요. 휴대폰 캘린더에도 추가해 두면 출발 1시간 전에 알림이 와요.`,{card:{kind:'offcal',id:eid}});}
+        else jsay(`장소는 "${p.done}"로 확정했어요. 시간이 정해지면 팀 캘린더에 함께 넣을게요.`);}
       else if(p.decision){remember({type:'decision',title:p.title,content:'팀 투표로 결정: '+p.done,by:'팀',src:'결정 카드'});jsay(`4명 이상이 골라서 "${p.done}"으로 결정됐어요. 이유와 함께 결정 로그에 남겼어요.`);}
       else{remember({type:'decision',title:'다음 회의',content:p.done,by:'팀',src:'회의 투표'});jsay(`회의는 ${p.done.split(' (')[0]}로 확정했어요. 하루 전에 안건과 관련 자료를 보낼게요.`);askFormat(p.done.split(' (')[0]);}
     }else{save();renderFeed();}
@@ -585,6 +623,9 @@ document.addEventListener('click',e=>{
   const fm=e.target.closest('[data-fmt]');
   if(fm){const id=fm.dataset.id;const m=msgsOf('sched').find(x=>x.card&&x.card.id===id);if(m){m.card.done=fm.dataset.fmt==='zoom'?'줌':'오프라인'}save();
     if(fm.dataset.fmt==='zoom')startZoom(me().name);else startPlace(me().name);renderFeed();return;}
+  const ei=e.target.closest('[data-evics]'); if(ei){dlIcs(S.events.filter(x=>x.id===ei.dataset.evics),'team-offline-meeting.ics');return;}
+  const ca=e.target.closest('[data-calall]'); if(ca){dlIcs(S.events,'team-calendar.ics');return;}
+  const cs=e.target.closest('[data-calshow]'); if(cs){showCal();return;}
   const ic=e.target.closest('[data-ics]'); if(ic){downloadIcs(S.zooms[ic.dataset.ics]);return;}
   const rm=e.target.closest('[data-remind]'); if(rm){const z=S.zooms[rm.dataset.remind];jsay(`⏰ 10분 뒤 회의예요. (${z.whenText})\n링크: ${z.link}\n회의 ID ${z.mid} · 암호 ${z.pw}\n오늘 안건: 지난주 막힌 것, 마감 임박 할 일`,{}, 'sched');return;}
   const ck=e.target.closest('[data-ck]');
@@ -641,7 +682,7 @@ const SYS=()=>`너는 6명 우리 팀(GTEP 수출 프로젝트)의 7번째 팀�
 async function aiReply(text,who){
   // 비서 기능(투표·체크인·스파링 카드)은 같은 로직 사용, 질문·대화만 Claude로
   const t=text.replace(/@?자비스/g,'');
-  if(/팀장|무임|점검|보드|진행\s?상황|24시간|체크인|회의.*(잡|일정)|vs|VS|스파링|할\s?일[:：]|줌|zoom|화상|오프라인|대면|만나|장소|출발/i.test(t)) return demoReply(text,who);
+  if(/캘린더|달력|팀장|무임|점검|보드|진행\s?상황|24시간|체크인|회의.*(잡|일정)|vs|VS|스파링|할\s?일[:：]|줌|zoom|화상|오프라인|대면|만나|장소|출발/i.test(t)) return demoReply(text,who);
   const hist=(S.msgs[S.ch]||[]).slice(-10).map(m=>({role:m.who==='자비스'?'assistant':'user',content:(m.who==='자비스'?'':m.who+': ')+m.text}));
   if(hist.length&&hist[0].role==='assistant')hist.shift();
   const merged=[];for(const h of hist){if(merged.length&&merged[merged.length-1].role===h.role)merged[merged.length-1].content+='\n'+h.content;else merged.push(h)}
