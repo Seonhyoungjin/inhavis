@@ -123,6 +123,18 @@ table.cmp th{color:var(--mute);font-weight:normal}
   .voters{min-width:44px;font-size:10px}
   .modal .box{width:92vw}
 }
+.secbar{background:#1a1030;border:1px solid #6d28d9;color:#ddd6fe;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5}
+.zoom .zrow{display:flex;gap:10px;font-size:12.5px;margin:3px 0}.zoom .zrow span{color:var(--mute);min-width:52px}
+.place{border-top:1px solid var(--line);padding:6px 0}.place:first-of-type{border-top:none}
+.km{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.km span{font-size:11px;background:#0b2440;border-radius:8px;padding:1px 6px}
+.km2{font-size:11px;color:var(--mute)}.km2 a{color:var(--cy)}
+.btn[disabled]{cursor:not-allowed}
+.lb{font-size:10px;background:#3b2a05;color:#fcd34d;border:1px solid #a16207;border-radius:6px;padding:0 5px;margin-left:3px}
+.lt td{padding:2px 4px}.lt tr.hl th{color:var(--cy)}.mb{height:7px;background:#0b2440;border-radius:4px;overflow:hidden;min-width:40px}.mb i{display:block;height:100%;background:var(--cy)}
+.lc{font-size:12px;margin:4px 0}.lc ul{margin:2px 0 0 16px;padding:0;color:var(--mute)}
+.tk{border-top:1px solid var(--line);padding:8px 0}.tk:first-of-type{border-top:none}.tkh{font-size:13px}.own{font-size:12px;margin-left:4px}.sts{font-size:11px;color:var(--mute);margin-left:4px}
+.stp{display:block;font-size:12.5px;margin:3px 0;cursor:pointer}.stp.ok{color:var(--mute);text-decoration:line-through}.stp.late{color:#fca5a5}.stp small{color:var(--mute)}.stp .nt{color:var(--ok)}
+.tkf{font-size:11px;color:var(--mute);margin-top:3px}.esc{border-color:#a16207}
 </style>
 </head>
 <body>
@@ -191,8 +203,13 @@ const CHANNELS = [
   {id:'all',name:'전체',desc:'공지 · 체크인'},
   {id:'files',name:'자료',desc:'파일을 올리면 자비스가 요약'},
   {id:'ask',name:'질문-자비스',desc:'누가 물어도 같은 자비스, 답은 모두에게 공유'},
-  {id:'sched',name:'일정',desc:'회의 · 마감'},
+  {id:'sched',name:'일정',desc:'회의 · 줌 · 오프라인 만남 · 마감'},
+  {id:'secret',name:'🔒 시크릿',desc:'나와 자비스만 보는 1:1 대화 · 팀 기억에 저장 안 됨'},
 ];
+/* 출발역: 집 주소 대신 가까운 역만 받음 (예시) · 좌표는 대략값 */
+const STATIONS={'인하대역':[37.4485,126.6497],'주안역':[37.4649,126.6807],'부평역':[37.4895,126.7245],'부천역':[37.4843,126.7827],'송내역':[37.4877,126.7532],'신도림역':[37.5088,126.8912],'인천대입구역':[37.3863,126.6394],'인천시청역':[37.4571,126.7022],'구로디지털단지역':[37.4852,126.9015],'동인천역':[37.4753,126.6327],'계양역':[37.5711,126.7365],'서울역':[37.5547,126.9707]};
+const PLACES=[['인하대 정문 카페거리','인하대역'],['주안역 앞 스터디카페','주안역'],['인천시청역 근처 카페','인천시청역'],['부평역 지하상가 근처','부평역'],['송내역 근처 스터디룸','송내역'],['부천역 근처 카페','부천역'],['신도림역 근처 스터디룸','신도림역']];
+const HOME={하준:'인하대역',서윤:'부평역',도윤:'신도림역',지은:'인천대입구역',민수:'주안역',서연:'부천역'};
 const TABS = [['all','전체'],['qa','Q&A'],['decision','결정'],['file','자료'],['task','할 일'],['checkin','체크인'],['spar','스파링']];
 const SEED_MEM = [
   {type:'decision',title:'싱가포르 바이어 결제 조건',content:'T/T 30% 선금, 70% 선적 후',by:'서윤',date:'11/03',src:'11/03 회의록'},
@@ -203,6 +220,10 @@ const SEED_MEM = [
   {type:'qa',title:'통관 서류에 원산지증명서 필요?',content:'싱가포르 FTA 특혜 받으려면 필요. 담당 민수가 발급 진행 중.',by:'서연',date:'12/05',src:'12/05 #질문-자비스'},
 ];
 const AVAIL = {하준:['수 19:00','목 20:00','금 18:00'],서윤:['수 19:00','목 20:00','토 14:00'],도윤:['수 19:00','금 18:00','토 14:00'],지은:['목 20:00','수 19:00','토 14:00'],민수:['수 19:00','목 20:00'],서연:['목 20:00','수 19:00','금 18:00']};
+/* 지난 4주 활동 (시연용 예시 데이터) */
+const SEED_ACT={하준:{coord:2,ok:3,tot:4,ck:3,help:6},서윤:{coord:7,ok:5,tot:5,ck:4,help:4},도윤:{coord:1,ok:2,tot:4,ck:2,help:1},지은:{coord:4,ok:4,tot:4,ck:4,help:3},민수:{coord:2,ok:3,tot:5,ck:3,help:5},서연:{coord:3,ok:3,tot:3,ck:4,help:2}};
+const SEED_EVID={하준:['팀원 질문에 답 6번 (자동화·도구)','회의 시간 투표 1번 제안'],서윤:['11/03 결제 조건 회의를 정리해 결정 로그로 남김','회의 시간 투표를 먼저 제안 3번','할 일 5개 모두 마감 안에 끝냄'],도윤:['발표 리허설 일정 제안 1번'],지은:['11/18 부스 콘셉트 2안을 비교해 결정 카드로 올림','체크인 4주 연속 응답','할 일 4개 모두 마감 안에 끝냄'],민수:['통관 질문에 답 5번','견적서 v2 정리해서 공유'],서연:['FTA 자료 조사 공유 3번','체크인 4주 연속 응답']};
+const STEP_TPL=['자료·근거 모으기','초안 만들기','팀원 1명 검토 받기'];
 const SPAR_BANK = [
   {part:'물류·통관',owner:'민수',q:'FOB와 CIF의 차이를 바이어에게 한 문장으로 설명해 보세요.',a:'FOB는 선적항에서 배에 실을 때까지, CIF는 도착항까지 운임·보험을 판매자가 부담'},
   {part:'팀장·바이어',owner:'서윤',q:'싱가포르 바이어와 합의한 결제 조건은?',a:'T/T 30% 선금, 70% 선적 후'},
@@ -213,9 +234,20 @@ const SPAR_BANK = [
 ];
 
 /* ============ 상태 ============ */
-const KEY='jarvis_proto_v1';
+const KEY='jarvis_proto_v3';
+const SKEY='jarvis_secret_v2'; /* 시크릿은 팀 상태와 다른 저장소 */
+let SEC=(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return {}}})();
+function saveSec(){localStorage.setItem(SKEY,JSON.stringify(SEC))}
 let S = load() || fresh();
-function fresh(){return {msgs:{all:[],files:[],ask:[],sched:[]},mem:SEED_MEM.map((m,i)=>({...m,id:'s'+i})),polls:{},spars:{},checkins:{},ch:'all',me:'m1',tab:'all',seeded:false};}
+function fresh(){return {msgs:{all:[],files:[],ask:[],sched:[]},mem:SEED_MEM.map((m,i)=>({...m,id:'s'+i})),polls:{},spars:{},checkins:{},zooms:{},home:{...HOME},meet:null,ch:'all',me:'m1',tab:'all',seeded:false,leader:null,lead:null,flags:{}};}
+function seedTasks(){const D=864e5,n=Date.now();
+  S.mem.forEach(m=>{if(m.type!=='task'||m.steps)return;
+    if(m.owner==='민수'){m.steps=[{t:'인코텀즈 조건 비교표',done:true,note:'FOB·CIF·DDP 비교표 노션 업로드',by:'민수'},{t:'바이어 요구 조건 반영',done:false,due:'2026-12-16'},{t:'팀원 1명 검토 받기',done:false,due:'2026-12-19'}];m.upd=n-4*D;}
+    else if(m.owner==='지은'){m.steps=[{t:'레퍼런스 부스 사진 모으기',done:true,note:'사진 12장 #자료',by:'지은'},{t:'시안 2개 만들기',done:true,note:'시안 A·B 업로드',by:'지은'},{t:'팀원 1명 검토 받기',done:false,due:'2026-12-23'}];m.upd=n-1*D;}
+    else{m.steps=STEP_TPL.map(t=>({t,done:false}));m.upd=n;}
+    m.status=m.steps.every(x=>x.done)?'검토 대기':'진행';});
+  S.mem.push({id:'s_t3',type:'task',title:'바이어 응대 스크립트',content:'담당 도윤',by:'서윤',date:'12/08',due:'2026-12-18',owner:'도윤',steps:[{t:'예상 질문 10개 모으기',done:false,due:'2026-12-14'},{t:'답변 초안 만들기',done:false,due:'2026-12-16'},{t:'팀원 1명 검토 받기',done:false,due:'2026-12-18'}],upd:n-5*D,status:'진행'});
+}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 const $=s=>document.querySelector(s);
@@ -229,20 +261,22 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 /* ============ 렌더 ============ */
 function renderSide(){
   $('#chans').innerHTML=CHANNELS.map(c=>`<div class="ch ${S.ch===c.id?'on':''}" data-ch="${c.id}"># ${c.name}<span class="n" id="n_${c.id}"></span></div>`).join('');
-  $('#mbrs').innerHTML=MEMBERS.map(m=>`<div class="mbr ${S.me===m.id?'on':''}" data-m="${m.id}"><div class="av" style="background:${m.color}">${m.name[0]}</div><div>${m.name}<div class="role">${m.role}</div></div><div class="dot"></div></div>`).join('');
-  $('#asSel').innerHTML=MEMBERS.map(m=>`<option value="${m.id}" ${S.me===m.id?'selected':''}>${m.name} (${m.role})</option>`).join('');
+  $('#mbrs').innerHTML=MEMBERS.map(m=>`<div class="mbr ${S.me===m.id?'on':''}" data-m="${m.id}"><div class="av" style="background:${m.color}">${m.name[0]}</div><div>${m.name}${S.leader===m.name?' <span class="lb">팀장</span>':''}<div class="role">${m.role}</div></div><div class="dot"></div></div>`).join('');
+  $('#asSel').innerHTML=MEMBERS.map(m=>`<option value="${m.id}" ${S.me===m.id?'selected':''}>${m.name} (${m.role}${S.leader===m.name?' · 팀장':''})</option>`).join('');
   $('#mchans').innerHTML=CHANNELS.map(c=>`<div class="ch ${S.ch===c.id?'on':''}" data-ch="${c.id}"># ${c.name}</div>`).join('');
   const c=CHANNELS.find(c=>c.id===S.ch); $('#chTitle').textContent='# '+c.name; $('#chDesc').textContent=c.desc;
-  const chips={all:['@자비스 이번 주 체크인 시작해줘','@자비스 이번 주 요약해줘','@자비스 할 일 마감 알려줘'],
+  const chips={all:['@자비스 팀장 정하자','@자비스 이번 주 체크인 시작해줘','@자비스 이번 주 요약해줘','@자비스 할 일 마감 알려줘'],
     files:['@자비스 견적서 핵심만 알려줘','(파일을 끌어다 놓아 보세요)'],
     ask:['@자비스 싱가포르 바이어 결제 조건이 뭐였지?','@자비스 원산지증명서 필요해?','@자비스 스파링 시작해줘','@자비스 기억해: 대만 바이어는 샘플 2주 전 요청'],
-    sched:['@자비스 다음 주 회의 잡아줘','@자비스 할 일: 발표 대본 초안 @도윤 12/24','@자비스 쇼피 광고 vs 틱톡샵 결정 도와줘']}[S.ch];
+    sched:['@자비스 할 일 보드 보여줘','@자비스 무임승차 점검해줘','@자비스 다음 주 회의 잡아줘','@자비스 줌 예약해줘','@자비스 오프라인으로 만나자. 어디가 좋아?','@자비스 내 출발역 송내역','@자비스 할 일: 발표 대본 초안 @도윤 12/24','@자비스 쇼피 광고 vs 틱톡샵 결정 도와줘'],
+    secret:['@자비스 솔직히 FOB가 뭔지 아직 모르겠어','@자비스 익명으로 전달해줘: 회의가 너무 길어서 30분으로 줄였으면 해요','@자비스 결제 조건 뭐였지?','@자비스 시크릿 대화 다 지워줘']}[S.ch];
   $('#chips').innerHTML=chips.map(t=>`<button class="chip">${esc(t)}</button>`).join('');
 }
 function avatar(name){const m=byName(name);return `<div class="av" style="width:30px;height:30px;background:${m?m.color:'#999'}">${esc(name[0])}</div>`}
 function renderFeed(){
-  const f=$('#feed'); const list=S.msgs[S.ch]||[];
-  f.innerHTML=list.map(renderMsg).join('') || `<div style="color:var(--mute);margin-top:30px;text-align:center">아직 대화가 없어요. 아래 버튼을 눌러 자비스를 불러보세요.</div>`;
+  const f=$('#feed'); const list=msgsOf(S.ch);
+  const banner=S.ch==='secret'?`<div class="secbar">🔒 ${esc(me().name)}님과 자비스만 보는 대화예요. 다른 팀원 화면에는 보이지 않고, 팀 기억에도 저장되지 않아요. 팀에 꼭 전하고 싶은 말은 "익명으로 전달해줘: …"라고 하면 이름을 지우고 #전체에 올려요.</div>`:'';
+  f.innerHTML=banner+list.map(renderMsg).join('') || `<div style="color:var(--mute);margin-top:30px;text-align:center">아직 대화가 없어요. 아래 버튼을 눌러 자비스를 불러보세요.</div>`;
   f.scrollTop=f.scrollHeight;
 }
 function renderMsg(m){
@@ -252,7 +286,42 @@ function renderMsg(m){
   if(m.card) extra+=renderCard(m.card);
   return `<div class="msg ${isJ?'j':''}">${isJ?'<div class="jav"></div>':avatar(m.who)}<div class="body"><div class="who" style="color:${isJ?'var(--cy)':(byName(m.who)||{}).color}">${isJ?'JARVIS':esc(m.who)}<span>${esc(m.t)}</span></div><div class="txt">${esc(m.text)}</div>${extra}</div></div>`;
 }
+function msgsOf(ch){if(ch==='secret')return SEC[S.me]||(SEC[S.me]=[]);return S.msgs[ch]||[]}
+function stepsOf(t){return t.steps||[]}
+function dleft(d){return Math.round((new Date(d+'T00:00')-new Date(new Date().toDateString()))/864e5)}
+function taskRow(t){const st=stepsOf(t),dn=st.filter(x=>x.done).length,pct=st.length?Math.round(dn/st.length*100):0;const idle=t.upd?Math.floor((Date.now()-t.upd)/864e5):0;
+  return `<div class="tk"><div class="tkh"><b>${esc(t.title)}</b> <span class="own" style="color:${(byName(t.owner)||{}).color}">${esc(t.owner)}</span> ${t.due?`<span class="dd" style="background:${dleft(t.due)<=1?'#7f1d1d':dleft(t.due)<=3?'#78350f':'#0b2440'}">${dleft(t.due)<0?'마감 지남':'D-'+dleft(t.due)}</span>`:''} <span class="sts">${esc(t.status||'진행')}</span></div>
+  <div class="bar" style="margin:5px 0"><i style="width:${pct}%"></i></div>
+  ${st.map((x,i)=>`<label class="stp ${x.done?'ok':''} ${!x.done&&x.due&&dleft(x.due)<0?'late':''}"><input type="checkbox" data-step="${t.id}" data-i="${i}" ${x.done?'checked disabled':''}> ${esc(x.t)}${x.due?` <small>~${x.due.slice(5).replace('-','/')}</small>`:''}${x.note?`<small class="nt"> · ${esc(x.note)}</small>`:''}</label>`).join('')}
+  <div class="tkf">마지막 업데이트 ${idle===0?'오늘':idle+'일 전'}${t.status==='검토 대기'?` · <button class="btn" data-review="${t.id}">검토 완료 (담당자 외 1명)</button>`:''}</div></div>`}
+function actScore(n){const a={...SEED_ACT[n]};
+  Object.values(S.checkins).forEach(c=>{if(c.ans[n])a.ck++});
+  S.mem.filter(m=>m.type==='task'&&m.owner===n).forEach(t=>stepsOf(t).forEach(x=>{if(x.done&&x.by===n&&!x.seed)a.ok+=0}));
+  a.msg=Object.values(S.msgs).flat().filter(m=>m.who===n).length;
+  const r={조율:Math.min(1,a.coord/7),마감:a.ok/a.tot,응답:Math.min(1,a.ck/4),도움:Math.min(1,a.help/6)};
+  r.total=r.조율*.35+r.마감*.25+r.응답*.25+r.도움*.15;return r}
 function renderCard(c){
+  if(c.kind==='leader'){const L=S.lead;if(!L)return '';
+    const sc=MEMBERS.map(m=>({n:m.name,...actScore(m.name)})).sort((a,b)=>b.total-a.total);
+    const bars=k=>`<td><div class="mb"><i style="width:${Math.round(sc.find(x=>x.n===k.n)[k.k]*100)}%"></i></div></td>`;
+    return `<div class="card"><h4>👑 팀장 정하기</h4><div style="font-size:12px;color:var(--mute);margin-bottom:6px">지난 4주 팀 대화·할 일·체크인 기록만 봤어요. 성격이나 능력 점수가 아니라 "팀장 일에 해당하는 행동"을 얼마나 했는지예요.</div>
+    <table class="cmp lt"><tr><th></th><th>조율</th><th>마감</th><th>응답</th><th>도움</th></tr>${sc.map(x=>`<tr class="${L.cands.includes(x.n)?'hl':''}"><th>${esc(x.n)}</th>${['조율','마감','응답','도움'].map(k=>bars({n:x.n,k})).join('')}</tr>`).join('')}</table>
+    <div style="font-size:11px;color:var(--mute);margin:4px 0 8px">조율: 회의·결정을 먼저 제안 · 마감: 할 일을 기한 안에 끝냄 · 응답: 체크인 응답 · 도움: 다른 사람 질문에 답함</div>
+    ${L.cands.map(n=>`<div class="lc"><b>${esc(n)}</b>${L.vol.includes(n)?' <span class="lb">자원</span>':''}<ul>${(SEED_EVID[n]||['(자원자)']).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`).join('')}
+    ${L.done?(L.ok?`<div style="color:var(--ok)">팀장: ${esc(L.done)} (본인 수락)</div>`:`<div class="ans">${esc(L.done)}님이 4표를 받았어요. 본인이 수락해야 확정돼요. <button class="btn" data-lacc="1">수락</button> <button class="btn" data-lacc="0">사양</button></div>`)
+    :`<div style="margin-top:6px">${L.cands.map((n,i)=>{const v=L.votes[n]||[];return `<div class="opt"><button data-lvote="${esc(n)}">${esc(n)} 투표</button><div class="bar"><i style="width:${v.length/6*100}%"></i></div><div class="voters">${v.length}/6</div></div>`}).join('')}<button class="btn" data-lvol="1" style="margin-top:6px">✋ 내가 해볼게요 (자원)</button></div>`}
+    <div style="font-size:11px;color:var(--mute);margin-top:6px">자비스는 추천만 해요. 투표 4표 + 본인 수락으로 사람이 정해요. 이 표는 팀장을 정한 뒤 바로 숨겨요. (기록은 시연용 예시)</div></div>`}
+  if(c.kind==='board'){const ts=S.mem.filter(m=>m.type==='task');
+    return `<div class="card"><h4>📋 할 일 보드 · ${ts.length}개</h4>${ts.map(taskRow).join('')}<div style="font-size:11px;color:var(--mute);margin-top:6px">단계 체크는 담당자 본인만, 체크할 때 결과 한 줄을 남겨요. 마지막 단계는 다른 팀원 1명이 검토해야 완료돼요.</div></div>`}
+  if(c.kind==='escal'){const f=S.flags[c.id];const t=S.mem.find(m=>m.id===f.task);
+    return `<div class="card esc"><h4>🔔 팀장에게만 보이는 알림</h4><div>${esc(f.who)}님의 "${esc(t.title)}"이(가) ${esc(f.why)}. 24시간 전 본인에게 먼저 개인 메시지를 보냈지만 업데이트가 없어요.</div><div style="font-size:12px;color:var(--mute);margin:6px 0">비난보다 사정을 먼저 들어 주세요. 어떻게 할지는 팀장이 정해요.</div>
+    ${f.done?`<div style="color:var(--ok)">팀장 결정: ${esc(f.done)}</div>`:`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-lead="${c.id}" data-act="talk">💬 1:1로 사정 듣기</button><button class="btn" data-lead="${c.id}" data-act="extend">⏳ 마감 3일 연장</button><button class="btn" data-lead="${c.id}" data-act="split">🤝 남은 단계 나누기</button><button class="btn" data-lead="${c.id}" data-act="agenda">🗒 회의 안건으로</button></div>`}</div>`}
+  if(c.kind==='fmt'){const z=S.meet;const d=c.done||(z&&z.fmtDone&&z.id===c.id?z.fmtDone:'');
+    return `<div class="card"><h4>회의 방식 · ${esc(c.time)}</h4>${d?`<div style="color:var(--ok)">선택: ${esc(d)}</div>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-fmt="zoom" data-id="${c.id}">💻 줌으로 예약</button><button class="btn" data-fmt="off" data-id="${c.id}">📍 오프라인으로 만나기</button></div><div style="font-size:11px;color:var(--mute);margin-top:6px">방식은 팀이 골라요. 자비스는 예약과 장소 후보만 준비해요.</div>`}</div>`}
+  if(c.kind==='zoom'){const z=S.zooms[c.id];
+    return `<div class="card zoom"><h4>💻 줌 회의 예약 · ${esc(z.title)}</h4><div class="zrow"><span>일시</span><b>${esc(z.whenText)} (60분)</b></div><div class="zrow"><span>회의 ID</span><b>${esc(z.mid)}</b></div><div class="zrow"><span>암호</span><b>${esc(z.pw)}</b></div><div class="zrow"><span>링크</span><b style="word-break:break-all">${esc(z.link)}</b></div><div class="zrow"><span>참석</span><b>${MEMBERS.map(m=>m.name).join(', ')} + 자비스(회의록)</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-ics="${c.id}">📅 캘린더에 추가 (.ics)</button><button class="btn" data-remind="${c.id}">⏰ 10분 전 알림 미리보기</button><button class="btn" disabled style="opacity:.45">줌 열기</button></div><div style="font-size:11px;color:var(--mute);margin-top:6px">시연용 예약 카드예요. 링크와 ID는 가짜라 접속되지 않아요. 실제 버전은 팀 줌 계정을 연결해 진짜 회의를 만들어요.</div></div>`}
+  if(c.kind==='place'){const p=S.polls[c.id];
+    return `<div class="card"><h4>📍 ${esc(p.title)}</h4>${p.cands.map((cd,i)=>{const v=p.votes[i]||[];return `<div class="place"><div class="opt"><button data-vote="${c.id}" data-i="${i}">${i+1}. ${esc(cd.name)}</button><div class="bar"><i style="width:${v.length/6*100}%"></i></div><div class="voters">${v.length}/6</div></div><div class="km">${cd.per.map(x=>`<span>${esc(x.n)} ${x.km}km</span>`).join('')}</div><div class="km2">가장 먼 사람 ${cd.max}km · 평균 ${cd.avg}km · <a href="https://map.naver.com/p/search/${encodeURIComponent(cd.station)}" target="_blank">지도에서 보기</a></div></div>`}).join('')}${p.done?`<div style="color:var(--ok);margin-top:6px">확정: ${esc(p.done)}</div>`:''}<div style="font-size:11px;color:var(--mute);margin-top:6px">각자 출발역 기준 직선거리(대략)예요. 실제 이동시간은 지도에서 확인하세요. 집 주소는 받지 않고 가까운 역만 써요.</div></div>`}
   if(c.kind==='poll'){const p=S.polls[c.id];const tot=MEMBERS.length;
     return `<div class="card"><h4>${esc(p.title)}</h4>${p.opts.map((o,i)=>{const v=p.votes[i]||[];return `<div class="opt"><button data-vote="${c.id}" data-i="${i}">${esc(o)}</button><div class="bar"><i style="width:${v.length/tot*100}%"></i></div><div class="voters">${v.length}/${tot} ${esc(v.join(','))}</div></div>`}).join('')}${p.done?`<div style="color:var(--ok);margin-top:6px">확정: ${esc(p.done)}</div>`:''}</div>`}
   if(c.kind==='decision'){const p=S.polls[c.id];
@@ -268,14 +337,15 @@ function renderMem(){
   let items=S.mem.slice().reverse(); if(S.tab!=='all') items=items.filter(m=>m.type===S.tab);
   const lab={qa:'Q&A',decision:'결정',file:'자료',task:'할 일',checkin:'체크인',spar:'스파링',note:'메모'};
   $('#memlist').innerHTML=items.map(m=>{let dd='';
-    if(m.type==='task'&&m.due){const d=Math.ceil((new Date(m.due)-new Date(new Date().toDateString()))/864e5);dd=`<span class="dd" style="background:${d<=1?'#7f1d1d':d<=3?'#78350f':'#0b2440'}">${d<0?'지남':'D-'+d}</span>`}
-    return `<div class="mi ${m.fresh?'new':''}"><div class="t">${lab[m.type]||''} · ${esc(m.title)}${dd}</div><div>${esc(m.content)}</div><div class="m">${esc(m.by)} · ${esc(m.date)}${m.src?' · '+esc(m.src):''}</div></div>`}).join('')||'<div style="color:var(--mute)">비어 있어요</div>';
+    if(m.type==='task'&&m.due){const d=dleft(m.due);dd=`<span class="dd" style="background:${d<=1?'#7f1d1d':d<=3?'#78350f':'#0b2440'}">${d<0?'지남':'D-'+d}</span>`}
+    const pr=m.type==='task'&&m.steps?` · ${m.steps.filter(x=>x.done).length}/${m.steps.length}단계 · ${m.status||'진행'}`:'';
+    return `<div class="mi ${m.fresh?'new':''}"><div class="t">${lab[m.type]||''} · ${esc(m.title)}${dd}</div><div>${esc(m.content)}${pr}</div><div class="m">${esc(m.by)} · ${esc(m.date)}${m.src?' · '+esc(m.src):''}</div></div>`}).join('')||'<div style="color:var(--mute)">비어 있어요</div>';
 }
 function renderAll(){renderSide();renderFeed();renderMem();renderMode();}
 function renderMode(){const ai=!!localStorage.getItem('jarvis_key');$('#mode').textContent=ai?'AI 모드 (Claude)':'데모 모드';$('#mode').className='mode'+(ai?' ai':'');$('#modeM').textContent=ai?'AI 모드':'데모 모드'}
 
 /* ============ 메시지 ============ */
-function post(ch,who,text,extra={}){S.msgs[ch].push({who,text,t:now(),...extra});save();if(ch===S.ch)renderFeed();else{const n=$('#n_'+ch);if(n){n.style.display='inline';n.textContent='new'}}}
+function post(ch,who,text,extra={}){if(ch==='secret'){msgsOf('secret').push({who,text,t:now(),...extra});saveSec();if(S.ch==='secret')renderFeed();return}S.msgs[ch].push({who,text,t:now(),...extra});save();if(ch===S.ch)renderFeed();else{const n=$('#n_'+ch);if(n){n.style.display='inline';n.textContent='new'}}}
 function remember(item){S.mem.forEach(m=>m.fresh=false);S.mem.push({id:uid(),date:today(),fresh:true,...item});save();renderMem();}
 function jsay(text,extra={},ch=S.ch){post(ch,'자비스',text,extra);speak(text);}
 function speak(t){if(!$('#voice').checked||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.replace(/[①-⑨•·#@]/g,' ').slice(0,180));u.lang='ko-KR';u.rate=1.05;u.pitch=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}
@@ -284,8 +354,10 @@ function thinking(on){$('#orb').classList.toggle('think',on);$('#orbM').classLis
 async function onSend(text){
   text=text.trim(); if(!text) return;
   const who=me().name; post(S.ch,who,text);
+  if(S.ch==='secret'&&!/자비스|jarvis/i.test(text)) text='@자비스 '+text;
   if(!/자비스|jarvis/i.test(text)) return;
   thinking(true); await new Promise(r=>setTimeout(r,450));
+  if(S.ch==='secret'){try{await secretReply(text,who)}catch(e){jsay('AI 연결에 실패해서 데모로 답할게요.');}thinking(false);return}
   try{
     if(localStorage.getItem('jarvis_key')) await aiReply(text,who); else demoReply(text,who);
   }catch(e){jsay('AI 연결에 실패해서 데모 모드로 답할게요. ('+e.message+')');demoReply(text,who);}
@@ -296,6 +368,13 @@ async function onSend(text){
 function demoReply(text,who){
   const t=text.replace(/@?자비스|jarvis/ig,'').trim();
   if(/기억해/.test(t)){const c=t.split(/기억해[:：]?/)[1]?.trim()||t;remember({type:'note',title:c.slice(0,24),content:c,by:who,src:`${who} · #${chName()}`});return jsay(`기억했어요. 이제 6명 누가 물어도 같은 내용으로 답할게요.\n→ ${c}`);}
+  if(/팀장/.test(t)&&/정하|뽑|추천|누가/.test(t)) return startLeader(who);
+  if(/무임|점검/.test(t)) return audit(who);
+  if(/보드|진행\s?상황/.test(t)) return showBoard();
+  if(/24시간|하루 지나/.test(t)) return escalate(who);
+  if(/출발/.test(t)&&/역/.test(t)) return setHome(t,who);
+  if(/줌|zoom|화상|온라인/i.test(t)) return startZoom(who);
+  if(/오프라인|대면|만나|만남|장소|어디서/.test(t)) return startPlace(who);
   if(/체크인/.test(t)) return startCheckin(who);
   if(/회의|미팅/.test(t)&&/잡|일정|언제|시간/.test(t)) return startPoll(who);
   if(/vs|VS|결정/.test(t)) return startDecision(t,who);
@@ -306,19 +385,123 @@ function demoReply(text,who){
   return answer(t,who);
 }
 function chName(){return CHANNELS.find(c=>c.id===S.ch).name}
+
+/* ============ 팀장 정하기 ============ */
+function startLeader(who){
+  if(S.leader) return jsay(`지금 팀장은 ${S.leader}님이에요. 바꾸려면 팀 전체 투표가 필요해요. #전체에서 "팀장 다시 정하자"라고 하면 투표를 열게요.`);
+  const sc=MEMBERS.map(m=>({n:m.name,...actScore(m.name)})).sort((a,b)=>b.total-a.total);
+  S.lead={cands:sc.slice(0,2).map(x=>x.n),vol:[],votes:{},done:null,ok:false};
+  jsay(`팀장 후보를 대화 기록으로 추려 봤어요. 회의·결정을 먼저 제안한 횟수, 할 일 마감, 체크인 응답, 다른 사람을 도운 횟수를 봤어요.\n추천은 ${sc[0].n}님, ${sc[1].n}님이에요. 근거는 카드에 있어요.\n하고 싶은 사람은 "자원"을 눌러 후보에 들어올 수 있어요. 정하는 건 여러분이에요.`,{card:{kind:'leader',id:'lead'}},'all');
+  if(S.ch!=='all'){S.ch='all';renderAll();}
+}
+/* ============ 할 일 · 무임승차 방지 ============ */
+function showBoard(){jsay('팀 할 일 보드예요. 누가 어느 단계에서 멈췄는지 6명 모두 같은 화면을 봐요.',{card:{kind:'board',id:uid()}});}
+function audit(who){
+  const ts=S.mem.filter(m=>m.type==='task'&&m.status!=='완료');const hits=[];
+  ts.forEach(t=>{const late=stepsOf(t).filter(x=>!x.done&&x.due&&dleft(x.due)<0);const idle=t.upd?Math.floor((Date.now()-t.upd)/864e5):0;
+    if(late.length||idle>=3) hits.push({t,why:late.length?`"${late[0].t}" 단계가 기한(${late[0].due.slice(5).replace('-','/')})을 넘겼고 ${idle}일째 업데이트가 없어요`:`${idle}일째 업데이트가 없어요`});});
+  if(!hits.length) return jsay('멈춘 할 일이 없어요. 모두 진행 중이에요.');
+  hits.forEach(h=>{const m=byName(h.t.owner);const arr=SEC[m.id]||(SEC[m.id]=[]);
+    arr.push({who:'자비스',t:now(),text:`${h.t.owner}님, "${h.t.title}" ${h.why.replace(/요$/,'요.')}\n혹시 막힌 게 있으면 여기(시크릿)에 편하게 말해 주세요. 팀에는 안 보여요.\n단계를 체크하거나 "조금 늦어요"라고만 남겨도 괜찮아요. 24시간 안에 소식이 없으면 팀장님께만 알려요.`});
+    S.flags[uid()]={task:h.t.id,who:h.t.owner,why:h.why,stage:'nudge'};});
+  saveSec();save();
+  jsay(`할 일 ${ts.length}개를 점검했어요. 멈춘 게 ${hits.length}개 있어요.\n${hits.map(h=>`• ${h.t.title} (${h.t.owner})`).join('\n')}\n공개적으로 지적하지 않고, 먼저 본인에게만 시크릿으로 물어봤어요. 24시간 안에 업데이트가 없으면 ${S.leader?'팀장 '+S.leader+'님':'팀장'}에게만 알려요.${S.leader?'':'\n아직 팀장이 없어요. 알림을 받을 사람이 있어야 하니 "팀장 정하자"부터 해 주세요.'}\n(시연: "@자비스 24시간 지났어"라고 하면 다음 단계를 볼 수 있어요.)`);
+}
+function escalate(who){
+  const fs_=Object.entries(S.flags).filter(([k,f])=>f.stage==='nudge');
+  if(!fs_.length) return jsay('팀장에게 넘길 알림이 없어요. 먼저 "무임승차 점검"을 해 주세요.');
+  if(!S.leader) return jsay('팀장이 없어서 알릴 사람이 없어요. "팀장 정하자"로 먼저 정해 주세요.');
+  const L=byName(S.leader);const arr=SEC[L.id]||(SEC[L.id]=[]);
+  fs_.forEach(([k,f])=>{const t=S.mem.find(m=>m.id===f.task);if(t.upd>Date.now()-864e5){f.stage='ok';return}f.stage='escal';arr.push({who:'자비스',t:now(),text:'팀장님께만 보내는 알림이에요.',card:{kind:'escal',id:k}});});
+  saveSec();save();
+  const n=fs_.filter(([k,f])=>f.stage==='escal').length;
+  jsay(n?`24시간 동안 업데이트가 없는 할 일 ${n}개를 팀장 ${S.leader}님에게만 알렸어요. 다른 팀원에게는 보이지 않아요. (말하는 사람을 ${S.leader}님으로 바꾸고 🔒 시크릿을 열어 보세요.)`:'그사이 모두 업데이트했어요. 팀장에게 알릴 건 없어요.');
+}
+
+/* ============ 시크릿 ============ */
+async function secretReply(text,who){
+  const t=text.replace(/@?자비스|jarvis/ig,'').trim();
+  if(/지워/.test(t)){SEC[S.me]=[];saveSec();renderFeed();return jsay('시크릿 대화를 모두 지웠어요. 이 기기에도 남지 않아요.');}
+  if(/익명/.test(t)){
+    let c=(t.split(/전달해\s?줘[:：]?|익명으로[^:：]*[:：]/)[1]||'').trim();
+    if(!c) return jsay('익명으로 전할 내용을 "익명으로 전달해줘: …" 형태로 적어 주세요.');
+    MEMBERS.forEach(m=>{c=c.split(m.name).join('한 팀원')});
+    c=c.replace(/(제|내|저)가/g,'제가');
+    post('all','자비스',`한 팀원이 익명으로 의견을 남겼어요.
+"${c}"
+누가 보냈는지는 자비스도 기록하지 않아요. 다음 회의 안건에 올려 둘게요.`);
+    return jsay('이름을 지우고 #전체에 올렸어요. 누가 보냈는지는 어디에도 남지 않아요. 말투가 공격적이면 올리기 전에 부드럽게 바꿔 드릴 수도 있어요.');
+  }
+  const pq=SEC['_q_'+S.me];
+  if(pq&&!/\?|뭐|알려/.test(t)){delete SEC['_q_'+S.me];saveSec();const ok=tokens(pq.a).some(w=>t.includes(w));
+    return jsay(ok?`맞았어요. 이제 ${pq.part} 파트 질문이 와도 답할 수 있어요. 이 결과도 팀에는 안 남아요.`:`조금 달라요. 기준 답은 "${pq.a}"예요. 시크릿에서 며칠 뒤 한 번 더 물어볼게요.`);}
+  if(/기억해/.test(t)) return jsay('시크릿에서는 팀 기억에 저장하지 않아요. 팀이 알아야 할 내용이면 #질문-자비스에서 "기억해"라고 해 주세요.');
+  if(/모르겠|모름|이해가 안|헷갈/.test(t)){
+    const hit=SPAR_BANK.find(q=>t.includes(q.q.split(/[와과의]/)[0].slice(0,3)))||(/FOB|CIF|인코텀즈/i.test(t)?SPAR_BANK[0]:null);
+    if(hit){SEC['_q_'+S.me]=hit;saveSec();}
+    return jsay(`괜찮아요, 여기선 아무도 몰라요.${hit?`
+핵심만: ${hit.a}.
+이해했는지 한 문제만 낼게요 → "${hit.q}"
+답을 여기 적으면 채점해 드려요. 기록은 남지 않아요.`:'\n어떤 부분이 막히는지 한 줄로 더 적어 주면 쉬운 말로 풀어 드릴게요.'}`);
+  }
+  if(localStorage.getItem('jarvis_key')){
+    const raw=await callClaude([{role:'user',content:who+': '+t}],SYS()+'\n지금은 1:1 시크릿 대화다. 이 대화는 팀 기억에 저장하지 않는다. remember는 항상 빈 배열.');
+    let o;try{o=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))}catch(e){o={reply:raw}}
+    return jsay(o.reply||raw,o.source?{src:o.source}:{});
+  }
+  return answer(t,who,true);
+}
+
+/* ============ 줌 / 오프라인 ============ */
+const DAYS='일월화수목금토';
+function nextDate(slot){const [d,hm]=slot.split(' ');const [h,mi]=hm.split(':').map(Number);const n=new Date();const x=new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,mi);let add=(DAYS.indexOf(d)-n.getDay()+7)%7;if(add===0&&x<=n)add=7;x.setDate(x.getDate()+add);return x}
+function fmtDate(x){return `${x.getMonth()+1}/${x.getDate()}(${DAYS[x.getDay()]}) ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`}
+function meetSlot(){return S.meet&&S.meet.slot}
+function askFormat(slot){const id=uid();S.meet={slot,id};jsay(`${slot}로 정해졌어요. 이번 회의는 어떻게 할까요?`,{card:{kind:'fmt',id,time:fmtDate(nextDate(slot))}},'sched');}
+function startZoom(who){
+  const slot=meetSlot(); if(!slot) return jsay('먼저 회의 시간을 정해야 줌을 예약할 수 있어요. "@자비스 다음 주 회의 잡아줘"로 시간 투표부터 해요.');
+  const x=nextDate(slot);const r=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join('');
+  const mid=`8${r(2)} ${r(4)} ${r(4)}`;const id=uid();
+  S.zooms[id]={title:'우리 팀 주간 회의',start:x.getTime(),whenText:fmtDate(x),mid,pw:r(6),link:`https://zoom.us/j/${mid.replace(/ /g,'')} (데모)`};
+  S.meet.fmtDone='줌';remember({type:'decision',title:'다음 회의 · 줌',content:`${fmtDate(x)} · 회의 ID ${mid}`,by:who,src:'줌 예약'});
+  jsay(`줌 회의를 예약했어요. 6명에게 링크를 공유하고, 회의 10분 전에 다시 알려 드릴게요. 회의가 끝나면 녹음 대신 각자 메모를 받아 회의록을 정리해요.`,{card:{kind:'zoom',id}},'sched');
+}
+function km(a,b){const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t;const h=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function startPlace(who){
+  const slot=meetSlot();
+  const home=S.home||HOME;
+  const cands=PLACES.map(([name,st])=>{const per=MEMBERS.map(m=>({n:m.name,km:+km(STATIONS[home[m.name]],STATIONS[st]).toFixed(1)}));const mx=Math.max(...per.map(p=>p.km));const avg=per.reduce((a,p)=>a+p.km,0)/per.length;return {name,station:st,per,max:+mx.toFixed(1),avg:+avg.toFixed(1)}})
+    .sort((a,b)=>a.max-b.max||a.avg-b.avg).slice(0,3);
+  const id=uid();S.polls[id]={title:`오프라인 만남 장소 투표${slot?' · '+fmtDate(nextDate(slot)):''}`,opts:cands.map(c=>c.name),cands,votes:{},place:true,slot};
+  if(S.meet)S.meet.fmtDone='오프라인';
+  jsay(`6명 출발역(${MEMBERS.map(m=>m.name+' '+home[m.name]).join(', ')})을 기준으로, 가장 먼 사람의 거리가 제일 짧은 곳 3곳을 골랐어요. 한 사람만 멀리 오지 않게 하는 게 기준이에요. 4명 이상 고르면 확정할게요.${slot?'':'\n(아직 시간이 안 정해졌어요. 시간 투표도 같이 하면 좋아요.)'}`,{card:{kind:'place',id}},'sched');
+}
+function setHome(t,who){
+  const st=Object.keys(STATIONS).find(k=>t.replace(/\s/g,'').includes(k));
+  if(!st) return jsay(`아직 모르는 역이에요. 시연판에서 고를 수 있는 역: ${Object.keys(STATIONS).join(', ')}`);
+  S.home=S.home||{...HOME};S.home[who]=st;save();
+  jsay(`${who}님 출발역을 ${st}으로 바꿨어요. 집 주소는 저장하지 않아요. 다음 장소 추천부터 반영할게요.`);
+}
+function downloadIcs(z){
+  const p=n=>String(n).padStart(2,'0');const f=d=>{const x=new Date(d);return `${x.getUTCFullYear()}${p(x.getUTCMonth()+1)}${p(x.getUTCDate())}T${p(x.getUTCHours())}${p(x.getUTCMinutes())}00Z`};
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JARVIS//KO','BEGIN:VEVENT',`UID:${uid()}@jarvis`,`DTSTAMP:${f(Date.now())}`,`DTSTART:${f(z.start)}`,`DTEND:${f(z.start+36e5)}`,`SUMMARY:${z.title} (줌)`,`LOCATION:${z.link}`,`DESCRIPTION:회의 ID ${z.mid} / 암호 ${z.pw} (시연용 데모 링크)`,'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:10분 뒤 팀 회의','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='team-meeting.ics';a.click();
+}
 const STOP=['자비스','뭐였지','뭐야','뭐지','알려줘','있어','필요해','어떻게','이번','우리','언제','얼마','얼마였지','얼마야','했지','하지','해야','되나','누구','어디'];
 function tokens(s){return (s.match(/[가-힣A-Za-z0-9]{2,}/g)||[]).filter(w=>!STOP.includes(w))}
 function cover(qt,hay){if(!qt.length)return 0;let s=0;for(const w of qt){if(hay.includes(w))s+=1;else if(w.length>2&&hay.includes(w.slice(0,-1)))s+=.7}return s/qt.length}
-function answer(q,who){
+function answer(q,who,silent){
   const qt=tokens(q); let best=null,bs=0;
   for(const m of S.mem){if(['checkin','spar'].includes(m.type)||(m.type==='qa'&&/답 없음/.test(m.content)))continue;const s=cover(qt,m.title+' '+m.content);if(s>bs){bs=s;best=m}}
   const prev=S.mem.filter(m=>m.type==='qa'&&m.by!==who).find(m=>tokens(m.title).filter(w=>qt.includes(w)).length>=2);
   if(best&&bs>=0.6){
     let txt=`${best.content}`;
     if(prev) txt+=`\n\n참고로 ${prev.by}님이 ${prev.date}에 비슷한 걸 물어봤어요. 팀 Q&A에 같이 묶어둘게요.`;
+    if(silent){return jsay(best.content+'\n\n(시크릿이라 이 질문은 팀 Q&A에 남기지 않았어요.)',{src:`${best.src||'팀 기억'} · ${best.title}`});}
     remember({type:'qa',title:q.slice(0,30),content:best.content,by:who,src:best.src||best.title});
     return jsay(txt,{src:`${best.src||'팀 기억'} · ${best.title}`});
   }
+  if(silent) return jsay('팀 기억에 없는 내용이에요. 지어내지 않을게요. 담당자에게 물어보기 어렵다면 "익명으로 전달해줘: …"로 팀에 질문만 올려 드릴 수 있어요.');
   remember({type:'qa',title:q.slice(0,30),content:'(답 없음) 담당자 확인 필요',by:who,src:'#'+chName()});
   jsay(`팀 기억에는 아직 이 내용이 없어요. 모르는 걸 지어내지 않을게요.\n담당자에게 확인 요청을 남겼고, 답이 오면 "@자비스 기억해: …"로 알려주세요.`);
 }
@@ -345,11 +528,12 @@ function addTask(t,who){
   const body=t.split(/할\s?일[:：]/)[1]||'';const owner=(body.match(/@([가-힣]{2,3})/)||[])[1]||who;
   const dm=body.match(/(\d{1,2})\/(\d{1,2})/);const due=dm?`2026-${dm[1].padStart(2,'0')}-${dm[2].padStart(2,'0')}`:'';
   const title=body.replace(/@[가-힣]{2,3}/,'').replace(/\d{1,2}\/\d{1,2}/,'').trim()||'새 할 일';
-  remember({type:'task',title,content:'담당 '+owner,by:who,due,owner});
-  jsay(`할 일로 등록했어요. ${title} · 담당 ${owner}${due?` · 마감 ${dm[0]}`:''}\n마감 3일 전과 하루 전에 ${owner}님을 멘션할게요.`);
+  const D=864e5;const steps=STEP_TPL.map((t,i)=>{const o={t,done:false};if(due){const x=new Date(new Date(due)-(2-i)*2*D);o.due=`2026-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`}return o});
+  remember({type:'task',title,content:'담당 '+owner,by:who,due,owner,steps,upd:Date.now(),status:'진행'});
+  jsay(`할 일로 등록했어요. ${title} · 담당 ${owner}${due?` · 마감 ${dm[0]}`:''}\n"끝냈다/못 끝냈다"만 보이면 중간에 멈춘 걸 아무도 몰라요. 그래서 3단계로 쪼갰어요.\n${steps.map((s,i)=>`${i+1}. ${s.t}${s.due?' ~'+s.due.slice(5).replace('-','/'):''}`).join('\n')}\n단계마다 결과 한 줄을 남기고, 마지막은 다른 팀원이 검토해요. 쪼갠 단계는 ${owner}님이 고쳐도 돼요.`);
 }
 function listTasks(){
-  const ts=S.mem.filter(m=>m.type==='task').map(m=>({...m,d:m.due?Math.ceil((new Date(m.due)-new Date(new Date().toDateString()))/864e5):99})).sort((a,b)=>a.d-b.d);
+  const ts=S.mem.filter(m=>m.type==='task').map(m=>({...m,d:m.due?dleft(m.due):99})).sort((a,b)=>a.d-b.d);
   jsay('마감이 가까운 순서예요.\n'+ts.map(m=>`• ${m.title} · ${m.owner||''} · ${m.d===99?'마감 없음':m.d<0?'지남':'D-'+m.d}`).join('\n')+'\n\n하루 남은 건 담당자에게 따로 알림을 보냈어요.');
 }
 function weekly(){
@@ -365,10 +549,44 @@ document.addEventListener('click',e=>{
     Object.keys(p.votes).forEach(k=>p.votes[k]=(p.votes[k]||[]).filter(x=>x!==n));(p.votes[i]=p.votes[i]||[]).push(n);
     const w=Object.entries(p.votes).find(([k,a])=>a.length>=4);
     if(w){p.done=p.opts[+w[0]];save();renderFeed();
-      if(p.decision){remember({type:'decision',title:p.title,content:'팀 투표로 결정: '+p.done,by:'팀',src:'결정 카드'});jsay(`4명 이상이 골라서 "${p.done}"으로 결정됐어요. 이유와 함께 결정 로그에 남겼어요.`);}
-      else{remember({type:'decision',title:'다음 회의',content:p.done,by:'팀',src:'회의 투표'});jsay(`회의는 ${p.done.split(' (')[0]}로 확정했어요. 하루 전에 안건과 관련 자료를 보낼게요.`);}
+      if(p.place){remember({type:'decision',title:'오프라인 만남 장소',content:p.done+(p.slot?' · '+fmtDate(nextDate(p.slot)):''),by:'팀',src:'장소 투표'});jsay(`장소는 "${p.done}"로 확정했어요. 지도 링크를 팀 기억에 남겼고, 출발 30분 전에 한 번 더 알려 드릴게요.`);}
+      else if(p.decision){remember({type:'decision',title:p.title,content:'팀 투표로 결정: '+p.done,by:'팀',src:'결정 카드'});jsay(`4명 이상이 골라서 "${p.done}"으로 결정됐어요. 이유와 함께 결정 로그에 남겼어요.`);}
+      else{remember({type:'decision',title:'다음 회의',content:p.done,by:'팀',src:'회의 투표'});jsay(`회의는 ${p.done.split(' (')[0]}로 확정했어요. 하루 전에 안건과 관련 자료를 보낼게요.`);askFormat(p.done.split(' (')[0]);}
     }else{save();renderFeed();}
     return;}
+  const lv=e.target.closest('[data-lvote]');
+  if(lv){const L=S.lead,n=me().name;if(L.done)return;Object.keys(L.votes).forEach(k=>L.votes[k]=L.votes[k].filter(x=>x!==n));(L.votes[lv.dataset.lvote]=L.votes[lv.dataset.lvote]||[]).push(n);
+    const w=Object.entries(L.votes).find(([k,a])=>a.length>=4);if(w){L.done=w[0];save();renderFeed();jsay(`${w[0]}님이 4표를 받았어요. 본인이 수락하면 팀장으로 확정할게요. (말하는 사람을 ${w[0]}님으로 바꿔 수락해 보세요)`,{},'all');}else{save();renderFeed();}return;}
+  const vo=e.target.closest('[data-lvol]');
+  if(vo){const L=S.lead,n=me().name;if(!L.cands.includes(n)){L.cands.push(n);L.vol.push(n)}save();renderFeed();jsay(`${n}님이 팀장에 자원했어요. 후보에 넣었어요.`,{},'all');return;}
+  const la=e.target.closest('[data-lacc]');
+  if(la){const L=S.lead,n=me().name;if(n!==L.done){jsay(`수락은 ${L.done}님 본인만 할 수 있어요.`,{},'all');return}
+    if(la.dataset.lacc==='1'){L.ok=true;S.leader=n;remember({type:'decision',title:'팀장',content:`${n} (투표 4표 + 본인 수락)`,by:'팀',src:'팀장 투표'});save();renderAll();jsay(`${n}님이 팀장을 맡았어요. 자비스는 계속 7번째 팀원이고, 할 일이 멈추면 본인에게 먼저 묻고 그다음 팀장님께만 알려요. 팀장 추천 표는 이제 숨길게요.`,{},'all');}
+    else{L.cands=L.cands.filter(x=>x!==n);L.votes={};L.done=null;save();renderFeed();jsay(`${n}님이 사양했어요. 남은 후보로 다시 투표해요. 사양한 이유는 묻지 않아요.`,{},'all');}return;}
+  const stp=e.target.closest('[data-step]');
+  if(stp){e.preventDefault();const t=S.mem.find(m=>m.id===stp.dataset.step),i=+stp.dataset.i,n=me().name;
+    const ow=t.steps[i].who||t.owner;if(n!==ow){jsay(`이 단계는 담당자 ${ow}님만 체크할 수 있어요. 대신 해 주면 기여 기록이 섞여요. 돕고 싶으면 ${ow}님에게 말하거나, 팀장이 "남은 단계 나누기"로 분담을 바꿀 수 있어요.`);return}
+    const note=prompt(`"${t.steps[i].t}" 결과를 한 줄로 남겨 주세요 (파일명, 링크, 한 일)`);if(!note||!note.trim())return;
+    Object.assign(t.steps[i],{done:true,note:note.trim(),by:n});t.upd=Date.now();if(t.steps.every(x=>x.done))t.status='검토 대기';
+    Object.values(S.flags).forEach(f=>{if(f.task===t.id&&f.stage==='nudge')f.stage='ok'});save();renderFeed();renderMem();
+    jsay(`${n}님 "${t.title}" ${i+1}단계 완료: ${note.trim()}${t.status==='검토 대기'?`\n모든 단계가 끝났어요. 다른 팀원 1명이 검토해 주세요.`:''}`);return;}
+  const rv=e.target.closest('[data-review]');
+  if(rv){const t=S.mem.find(m=>m.id===rv.dataset.review),n=me().name;if(n===t.owner){jsay('검토는 담당자가 아닌 다른 팀원이 해요.');return}
+    t.status='완료';t.reviewer=n;t.upd=Date.now();save();renderFeed();renderMem();jsay(`"${t.title}" 완료! ${t.owner}님이 하고 ${n}님이 검토했어요. 기여 기록에 두 사람 모두 남겼어요.`);return;}
+  const ld=e.target.closest('[data-lead]');
+  if(ld){const f=S.flags[ld.dataset.lead],n=me().name;if(n!==S.leader){jsay('이 버튼은 팀장만 누를 수 있어요.');return}
+    const t=S.mem.find(m=>m.id===f.task),who_=byName(f.who),act=ld.dataset.act;const sec=SEC[who_.id]||(SEC[who_.id]=[]);let msg='';
+    if(act==='talk'){f.done='1:1로 사정 듣기';sec.push({who:'자비스',t:now(),text:`팀장 ${n}님이 "${t.title}" 관련해서 10분만 편하게 이야기하고 싶대요. 혼내려는 게 아니라 사정을 듣고 일을 조정하려는 거예요.`});msg='본인에게 1:1 대화 요청만 보냈어요. 팀에는 공개하지 않아요.';}
+    if(act==='extend'){const x=new Date(new Date(t.due||Date.now()).getTime()+3*864e5);t.due=`2026-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;t.steps.forEach(s=>{if(!s.done&&s.due){const y=new Date(new Date(s.due).getTime()+3*864e5);s.due=`2026-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`}});f.done='마감 3일 연장';remember({type:'decision',title:t.title+' 마감 연장',content:'3일 연장 → '+t.due.slice(5).replace('-','/')+' (팀장 결정)',by:n,src:'팀장 결정'});sec.push({who:'자비스',t:now(),text:`"${t.title}" 마감이 3일 연장됐어요 (팀장 결정). 새 마감 ${t.due.slice(5).replace('-','/')}.`});msg='마감을 3일 늘리고 팀 기억에 남겼어요.';}
+    if(act==='split'){const load=MEMBERS.filter(m=>m.name!==f.who).map(m=>({n:m.name,c:S.mem.filter(x=>x.type==='task'&&x.owner===m.name&&x.status!=='완료').length})).sort((a,b)=>a.c-b.c)[0].n;const left=t.steps.filter(s=>!s.done);const mv=left.slice(0,Math.ceil(left.length/2));
+      mv.forEach(s=>{s.t+=` (→ ${load})`;s.who=load});const hs=SEC[byName(load).id]||(SEC[byName(load).id]=[]);hs.push({who:'자비스',t:now(),text:`팀장 ${n}님이 "${t.title}"의 ${mv.length}단계를 ${load}님께 나눠 맡겼어요. 할 일 보드에서 확인해 주세요. 어렵다면 여기서 팀장님께 말해 주세요.`});sec.push({who:'자비스',t:now(),text:`"${t.title}" 남은 단계 일부를 ${load}님과 나누게 됐어요 (팀장 결정). 나머지는 그대로 ${f.who}님 담당이에요.`});f.done=`남은 단계 일부를 ${load}님과 나누기`;remember({type:'decision',title:t.title+' 분담 조정',content:`${mv.map(s=>s.t).join(', ')} (팀장 결정)`,by:n,src:'팀장 결정'});msg=`할 일이 가장 적은 ${load}님과 남은 단계를 나눴어요. 두 사람 모두에게 알렸어요.`;}
+    if(act==='agenda'){f.done='다음 회의 안건';post('all','자비스',`다음 회의 안건에 추가: "${t.title}" 진행 상황과 분담 다시 보기 (팀장 요청)`);msg='누구 잘못인지 적지 않고, 진행 상황 안건으로만 올렸어요.';}
+    t.upd=Date.now();saveSec();save();renderFeed();jsay(msg);return;}
+  const fm=e.target.closest('[data-fmt]');
+  if(fm){const id=fm.dataset.id;const m=msgsOf('sched').find(x=>x.card&&x.card.id===id);if(m){m.card.done=fm.dataset.fmt==='zoom'?'줌':'오프라인'}save();
+    if(fm.dataset.fmt==='zoom')startZoom(me().name);else startPlace(me().name);renderFeed();return;}
+  const ic=e.target.closest('[data-ics]'); if(ic){downloadIcs(S.zooms[ic.dataset.ics]);return;}
+  const rm=e.target.closest('[data-remind]'); if(rm){const z=S.zooms[rm.dataset.remind];jsay(`⏰ 10분 뒤 회의예요. (${z.whenText})\n링크: ${z.link}\n회의 ID ${z.mid} · 암호 ${z.pw}\n오늘 안건: 지난주 막힌 것, 마감 임박 할 일`,{}, 'sched');return;}
   const ck=e.target.closest('[data-ck]');
   if(ck){const id=ck.dataset.ck,val=$('#ck_'+id).value.trim();if(!val)return;S.checkins[id].ans[me().name]=val;remember({type:'checkin',title:me().name+' 체크인',content:val,by:me().name});save();renderFeed();
     if(Object.keys(S.checkins[id].ans).length===6)jsay('6명 모두 체크인 완료! 막힌 것만 모아서 회의 안건에 올릴게요.');return;}
@@ -423,7 +641,7 @@ const SYS=()=>`너는 6명 우리 팀(GTEP 수출 프로젝트)의 7번째 팀�
 async function aiReply(text,who){
   // 비서 기능(투표·체크인·스파링 카드)은 같은 로직 사용, 질문·대화만 Claude로
   const t=text.replace(/@?자비스/g,'');
-  if(/체크인|회의.*(잡|일정)|vs|VS|스파링|할\s?일[:：]/.test(t)) return demoReply(text,who);
+  if(/팀장|무임|점검|보드|진행\s?상황|24시간|체크인|회의.*(잡|일정)|vs|VS|스파링|할\s?일[:：]|줌|zoom|화상|오프라인|대면|만나|장소|출발/i.test(t)) return demoReply(text,who);
   const hist=(S.msgs[S.ch]||[]).slice(-10).map(m=>({role:m.who==='자비스'?'assistant':'user',content:(m.who==='자비스'?'':m.who+': ')+m.text}));
   if(hist.length&&hist[0].role==='assistant')hist.shift();
   const merged=[];for(const h of hist){if(merged.length&&merged[merged.length-1].role===h.role)merged[merged.length-1].content+='\n'+h.content;else merged.push(h)}
@@ -462,7 +680,7 @@ $('#modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('on')
 $('#memOpen').onclick=()=>$('.mem').classList.add('open');
 $('#memClose').onclick=()=>$('.mem').classList.remove('open');
 function boot(){
-  if(!S.seeded){S.seeded=true;
+  if(!S.seeded){S.seeded=true;seedTasks();
     S.msgs.all.push({who:'자비스',text:'안녕하세요, 우리 팀의 7번째 팀원 JARVIS예요.\n6명 누가 물어도 같은 기억으로 답하고, 체크인·마감·회의 일정은 제가 먼저 챙길게요. 결정과 책임은 여러분 몫이에요.\n\n(오른쪽 팀 기억의 항목들은 시연용 예시 데이터예요.)',t:now()});
     S.msgs.ask.push({who:'서연',text:'@자비스 통관 서류에 원산지증명서 필요해?',t:'12/05 14:10'});
     S.msgs.ask.push({who:'자비스',text:'싱가포르 FTA 특혜를 받으려면 필요해요. 담당 민수님이 발급 진행 중이에요.',t:'12/05 14:10',src:'12/05 #질문-자비스'});
