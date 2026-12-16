@@ -153,7 +153,7 @@ body.team #btnKey,body.team #btnReset{display:none}
 <body>
 <div class="app">
   <aside>
-    <div class="brand"><div class="orb" id="orb"></div><div><b>INHAVIS</b><small>우리 팀 · 7번째 팀원</small></div></div>
+    <div class="brand"><div class="orb" id="orb"></div><div><b>INHAVIS</b><small>우리 팀 AI</small></div></div>
     <div class="sec">채널</div>
     <div id="chans"></div>
     <div class="sec" id="secTitle">팀원 · 하나의 인하비스</div>
@@ -165,7 +165,7 @@ body.team #btnKey,body.team #btnReset{display:none}
   </aside>
 
   <main>
-    <div class="mtop"><div class="orb" id="orbM"></div><div><b>INHAVIS</b><div style="font-size:11px;color:var(--mute)">우리 팀 · 7번째 팀원 · <span id="modeM">데모</span></div></div><button class="memb" id="notiBtn" title="알림 켜기">🔔</button><button class="memb" id="memOpen">🧠 팀 기억</button></div>
+    <div class="mtop"><div class="orb" id="orbM"></div><div><b>INHAVIS</b><div style="font-size:11px;color:var(--mute)">우리 팀 AI · <span id="modeM">데모</span></div></div><button class="memb" id="notiBtn" title="알림 켜기">🔔</button><button class="memb" id="memOpen">🧠 팀 기억</button></div>
     <div class="mchans" id="mchans"></div>
     <div class="top"><h2 id="chTitle"># 전체</h2><span class="desc" id="chDesc"></span><span class="mode" id="mode">데모 모드</span></div>
     <div id="feed"></div>
@@ -292,7 +292,13 @@ function renderSide(){
     ask:['@인하비스 싱가포르 바이어 결제 조건이 뭐였지?','@인하비스 원산지증명서 필요해?','@인하비스 스파링 시작해줘','@인하비스 기억해: 대만 바이어는 샘플 2주 전 요청'],
     sched:['@인하비스 팀 캘린더 보여줘','@인하비스 할 일 보드 보여줘','@인하비스 무임승차 점검해줘','@인하비스 다음 주 회의 잡아줘','@인하비스 줌 예약해줘','@인하비스 오프라인으로 만나자. 어디가 좋아?','@인하비스 내 출발역 송내역','@인하비스 할 일: 발표 대본 초안 @도윤 12/24','@인하비스 쇼피 광고 vs 틱톡샵 결정 도와줘'],
     secret:['@인하비스 솔직히 FOB가 뭔지 아직 모르겠어','@인하비스 익명으로 전달해줘: 회의가 너무 길어서 30분으로 줄였으면 해요','@인하비스 결제 조건 뭐였지?','@인하비스 시크릿 대화 다 지워줘']}[S.ch];
-  $('#chips').innerHTML=chips.map(t=>`<button class="chip">${esc(t)}</button>`).join('');
+  const tchips={all:['@인하비스 팀장 정하자','@인하비스 이번 주 체크인 시작해줘','@인하비스 이번 주 요약해줘','@인하비스 할 일 마감 알려줘'],
+    files:['(파일을 📎로 올리면 3줄 요약)'],
+    ask:['@인하비스 기억해: ','@인하비스 스파링 시작해줘','@인하비스 공모전 마감 언제였지?'],
+    sched:['@인하비스 회의 잡아줘 목 20:00 금 19:00','@인하비스 팀 캘린더 보여줘','@인하비스 할 일 보드 보여줘','@인하비스 할 일: 숏폼 콘티 @재우 12/24','@인하비스 무임승차 점검해줘','@인하비스 내 출발역 주안역','@인하비스 오프라인으로 만나자'],
+    secret:['솔직히 이거 잘 모르겠어: ','익명으로 전달해줘: ','시크릿 대화 다 지워줘']}[S.ch];
+  const useChips=TEAM?tchips:chips;
+  $('#chips').innerHTML=useChips.map(t=>`<button class="chip">${esc(t)}</button>`).join('');
 }
 function avatar(name){const m=byName(name);return `<div class="av" style="width:30px;height:30px;background:${m?m.color:'#999'}">${esc(name[0])}</div>`}
 function renderFeed(){
@@ -700,7 +706,7 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-ch]'); if(c){S.ch=c.dataset.ch;save();renderAll();return;}
   const m=e.target.closest('[data-m]'); if(m&&!TEAM){S.me=m.dataset.m;save();renderSide();renderFeed();return;}
   const tb=e.target.closest('[data-tab]'); if(tb){S.tab=tb.dataset.tab;save();renderMem();return;}
-  const chip=e.target.closest('.chip'); if(chip&&!chip.textContent.startsWith('(')){onSend(chip.textContent);return;}
+  const chip=e.target.closest('.chip'); if(chip&&!chip.textContent.startsWith('(')){const tx=chip.textContent;if(/[:：]\s*$/.test(tx)||/@재우 12\/24|주안역|목 20:00/.test(tx)&&TEAM){$('#inp').value=tx;$('#inp').focus();return}onSend(tx);return;}
 });
 
 /* ============ 파일 ============ */
