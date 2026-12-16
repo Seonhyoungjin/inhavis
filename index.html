@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#070b14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="JARVIS">
+<meta name="apple-mobile-web-app-title" content="INHAVIS">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
-<title>JARVIS · 6명이 함께 쓰는 하나의 AI</title>
+<title>INHAVIS · 우리 팀이 함께 쓰는 하나의 AI</title>
 <style>
 :root{--bg:#070b14;--panel:#0d1424;--panel2:#111b30;--line:#1d2a44;--txt:#dce6f7;--mute:#7f8fb0;--cy:#38d6ff;--cy2:#0ea5e9;--ok:#34d399;--warn:#fbbf24;--red:#f87171}
 *{box-sizing:border-box}
@@ -142,15 +142,21 @@ table.cmp th{color:var(--mute);font-weight:normal}
 .cd.td{border-color:var(--cy)}.cd.off{background:#14321f}.cd.zm{background:#0b2440}.cd.off.zm{background:linear-gradient(135deg,#14321f 50%,#0b2440 50%)}
 .small2{font-size:11px;color:var(--mute);margin-top:6px}.evr{font-size:12px;border-top:1px solid var(--line);padding:5px 0}.evr span{color:var(--mute);font-size:11px}
 .offc{border-color:#15803d}
+.lock{position:fixed;inset:0;z-index:50;background:var(--bg,#070b14);display:none;place-items:center;color:var(--txt);font-size:14px}
+.net{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;background:#7f1d1d;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;display:none}
+body.team .as select,body.team .as .who-lab{display:none}
+body.team #btnKey,body.team #btnReset{display:none}
+.mtop .memb+.memb{margin-left:6px}
+#notiBtn{margin-left:auto}#notiBtn+#memOpen{margin-left:6px}
 </style>
 </head>
 <body>
 <div class="app">
   <aside>
-    <div class="brand"><div class="orb" id="orb"></div><div><b>JARVIS</b><small>우리 팀 · 7번째 팀원</small></div></div>
+    <div class="brand"><div class="orb" id="orb"></div><div><b>INHAVIS</b><small>우리 팀 · 7번째 팀원</small></div></div>
     <div class="sec">채널</div>
     <div id="chans"></div>
-    <div class="sec">팀원 6명 · 하나의 자비스</div>
+    <div class="sec" id="secTitle">팀원 · 하나의 인하비스</div>
     <div id="mbrs"></div>
     <div class="foot">
       대화는 채널, 기억은 오른쪽 '팀 기억'에 쌓여요.<br>
@@ -159,19 +165,19 @@ table.cmp th{color:var(--mute);font-weight:normal}
   </aside>
 
   <main>
-    <div class="mtop"><div class="orb" id="orbM"></div><div><b>JARVIS</b><div style="font-size:11px;color:var(--mute)">우리 팀 · 7번째 팀원 · <span id="modeM">데모</span></div></div><button class="memb" id="memOpen">🧠 팀 기억</button></div>
+    <div class="mtop"><div class="orb" id="orbM"></div><div><b>INHAVIS</b><div style="font-size:11px;color:var(--mute)">우리 팀 · 7번째 팀원 · <span id="modeM">데모</span></div></div><button class="memb" id="notiBtn" title="알림 켜기">🔔</button><button class="memb" id="memOpen">🧠 팀 기억</button></div>
     <div class="mchans" id="mchans"></div>
     <div class="top"><h2 id="chTitle"># 전체</h2><span class="desc" id="chDesc"></span><span class="mode" id="mode">데모 모드</span></div>
     <div id="feed"></div>
     <div class="composer">
-      <div class="as">말하는 사람:
+      <div class="as"><span class="who-lab">말하는 사람:</span>
         <select id="asSel"></select>
-        <label style="margin-left:6px"><input type="checkbox" id="voice"> 자비스 음성</label>
-        <span style="margin-left:auto">파일은 화면에 끌어다 놓으면 자비스가 정리해요</span>
+        <label style="margin-left:6px"><input type="checkbox" id="voice"> 인하비스 음성</label>
+        <span style="margin-left:auto">파일은 화면에 끌어다 놓으면 인하비스가 정리해요</span>
       </div>
       <div class="chips" id="chips"></div>
       <div class="row">
-        <input id="inp" placeholder="@자비스 에게 말하거나 팀원과 대화하세요" autocomplete="off">
+        <input id="inp" placeholder="@인하비스 에게 말하거나 팀원과 대화하세요" autocomplete="off">
         <button class="icon" id="mic" title="음성 입력">🎙</button>
         <button class="icon" id="att" title="파일 첨부">📎</button>
         <button class="send" id="send">보내기</button>
@@ -181,24 +187,32 @@ table.cmp th{color:var(--mute);font-weight:normal}
   </main>
 
   <section class="mem">
-    <div class="memhead" style="position:relative"><button class="memclose" id="memClose">닫기</button><b>팀 기억</b><small>6명 모두가 같은 기억을 보고 고칠 수 있어요 (노션 역할)</small></div>
+    <div class="memhead" style="position:relative"><button class="memclose" id="memClose">닫기</button><b>팀 기억</b><small>팀원 모두가 같은 기억을 보고 고칠 수 있어요</small></div>
     <div class="tabs" id="tabs"></div>
     <div id="memlist"></div>
   </section>
 </div>
 
-<div class="drop" id="drop">여기에 놓으면 자비스가 읽고 정리합니다</div>
+<div id="lock" class="lock"></div><div id="net" class="net">연결이 잠깐 끊겼어요. 다시 시도 중…</div>
+<div class="drop" id="drop">여기에 놓으면 인하비스가 읽고 정리합니다</div>
 <div class="modal" id="modal"><div class="box">
   <b>AI 연결 (선택)</b>
-  <p style="color:var(--mute);font-size:12px;line-height:1.5">Anthropic API 키를 넣으면 자비스가 실제 Claude로 답합니다. 키는 이 브라우저에만 저장됩니다. 비워두면 데모 모드로 동작합니다.</p>
+  <p style="color:var(--mute);font-size:12px;line-height:1.5">Anthropic API 키를 넣으면 인하비스가 실제 Claude로 답합니다. 키는 이 브라우저에만 저장됩니다. 비워두면 데모 모드로 동작합니다.</p>
   API 키<input id="kIn" type="password" placeholder="sk-ant-...">
-  모델<input id="mIn" placeholder="claude-sonnet-4-5">
+  모델<input id="mIn" placeholder="claude-sonnet-5-5">
   <div style="text-align:right"><button class="btn" id="kClear">키 지우기</button> <button class="btn" id="kSave">저장</button></div>
 </div></div>
 
 <script>
 /* ============ 기본 데이터 (예시) ============ */
-const MEMBERS = [
+/* ============ 팀 모드 설정 ============ */
+const SB_URL='https://rjbmzmcortjqncyrqdfq.supabase.co', SB_PUB='sb_publishable_ezNNxHwXzzeDg7FxNVVQAw_Vbo5xo05';
+const TKEY=(()=>{const h=location.hash.match(/k=([\w-]+)/);if(h){localStorage.setItem('inhavis_tkey',h[1]);history.replaceState(null,'',location.pathname+location.search);}return localStorage.getItem('inhavis_tkey')||''})();
+const TEAM=!!TKEY;
+const COLORS=['#38bdf8','#f472b6','#34d399','#fbbf24','#a78bfa','#fb923c'];
+let AIOK=false;
+const N=()=>MEMBERS.length, NEED=()=>Math.floor(MEMBERS.length/2)+1;
+let MEMBERS = [
   {id:'m1',name:'하준',role:'AI·자동화',color:'#38d6ff'},
   {id:'m2',name:'서윤',role:'팀장·바이어',color:'#fbbf24'},
   {id:'m3',name:'도윤',role:'발표',color:'#a78bfa'},
@@ -208,15 +222,15 @@ const MEMBERS = [
 ];
 const CHANNELS = [
   {id:'all',name:'전체',desc:'공지 · 체크인'},
-  {id:'files',name:'자료',desc:'파일을 올리면 자비스가 요약'},
-  {id:'ask',name:'질문-자비스',desc:'누가 물어도 같은 자비스, 답은 모두에게 공유'},
+  {id:'files',name:'자료',desc:'파일을 올리면 인하비스가 요약'},
+  {id:'ask',name:'질문-인하비스',desc:'누가 물어도 같은 인하비스, 답은 모두에게 공유'},
   {id:'sched',name:'일정',desc:'회의 · 줌 · 오프라인 만남 · 마감'},
-  {id:'secret',name:'🔒 시크릿',desc:'나와 자비스만 보는 1:1 대화 · 팀 기억에 저장 안 됨'},
+  {id:'secret',name:'🔒 시크릿',desc:'나와 인하비스만 보는 1:1 대화 · 팀 기억에 저장 안 됨'},
 ];
 /* 출발역: 집 주소 대신 가까운 역만 받음 (예시) · 좌표는 대략값 */
-const STATIONS={'인하대역':[37.4485,126.6497],'주안역':[37.4649,126.6807],'부평역':[37.4895,126.7245],'부천역':[37.4843,126.7827],'송내역':[37.4877,126.7532],'신도림역':[37.5088,126.8912],'인천대입구역':[37.3863,126.6394],'인천시청역':[37.4571,126.7022],'구로디지털단지역':[37.4852,126.9015],'동인천역':[37.4753,126.6327],'계양역':[37.5711,126.7365],'서울역':[37.5547,126.9707]};
+const STATIONS={"인하대역":[37.4476,126.6503],"주안역":[37.4651,126.6806],"부평역":[37.4896,126.7234],"부천역":[37.4848,126.7829],"송내역":[37.4877,126.7529],"신도림역":[37.5089,126.8917],"구로디지털단지역":[37.4837,126.9027],"서울역":[37.5529,126.9726],"홍대입구역":[37.5567,126.9236],"영등포역":[37.5156,126.9075],"인천터미널역":[37.4414,126.7],"동인천역":[37.4751,126.6331],"제물포역":[37.4668,126.657],"간석역":[37.4648,126.6934],"부개역":[37.4885,126.7407],"역곡역":[37.4852,126.8118],"온수역":[37.4924,126.8241],"계양역":[37.5709,126.736],"검암역":[37.5692,126.6736],"인천대입구역":[37.3851,126.639],"센트럴파크역":[37.3923,126.6357],"작전역":[37.5304,126.7215],"부평구청역":[37.5087,126.7208],"가산디지털단지역":[37.4808,126.8816],"강남역":[37.4943,127.0296],"사당역":[37.4747,126.9817],"신촌역":[37.5598,126.9424],"용산역":[37.5298,126.9646],"수원역":[37.2655,127.0002],"안양역":[37.4013,126.9224],"광명역":[37.4055,126.882],"김포공항역":[37.5617,126.8041],"청라국제도시역":[37.5552,126.6254],"원인재역":[37.4131,126.6884],"석남역":[37.5062,126.6729],"도화역":[37.4661,126.6683],"백운역":[37.4835,126.7075],"중동역":[37.4867,126.764],"소사역":[37.4828,126.7956],"오류동역":[37.4956,126.8427],"개봉역":[37.4952,126.8587],"구로역":[37.503,126.8798],"노량진역":[37.5137,126.9419],"시청역":[37.5655,126.9771],"합정역":[37.5494,126.9137],"건대입구역":[37.54,127.0706],"잠실역":[37.5127,127.0973],"인천역":[37.476,126.6173],"캠퍼스타운역":[37.3883,126.6614],"예술회관역":[37.4491,126.7011],"동암역":[37.4711,126.7029],"숭의역":[37.459,126.6373],"신포역":[37.4693,126.6268],"인천논현역":[37.4012,126.7229],"소래포구역":[37.4012,126.7327],"월곶역":[37.3915,126.742],"시흥시청역":[37.382,126.8065],"오이도역":[37.3619,126.7385],"정왕역":[37.3513,126.7411],"안산역":[37.327,126.7888],"금정역":[37.3723,126.9434],"범계역":[37.3899,126.9509],"여의도역":[37.5217,126.9243],"당산역":[37.5348,126.9026],"목동역":[37.5259,126.8654],"까치산역":[37.5316,126.8466],"화곡역":[37.5416,126.8404],"발산역":[37.5585,126.839],"마곡나루역":[37.5669,126.8256],"디지털미디어시티역":[37.5777,126.9001],"왕십리역":[37.5614,127.0384],"성수역":[37.5454,127.0536],"혜화역":[37.5811,127.0022],"종각역":[37.5702,126.9832],"을지로입구역":[37.5663,126.9823],"동대문역사문화공원역":[37.5655,127.0092],"교대역":[37.4942,127.0159],"고속터미널역":[37.505,127.0049],"판교역":[37.3947,127.1115],"송도역":[37.4299,126.6547],"연수역":[37.4187,126.6794],"청량리역":[37.5806,127.0483],"인천시청역":[37.4571,126.7022]};
 const PLACES=[['인하대 정문 카페거리','인하대역'],['주안역 앞 스터디카페','주안역'],['인천시청역 근처 카페','인천시청역'],['부평역 지하상가 근처','부평역'],['송내역 근처 스터디룸','송내역'],['부천역 근처 카페','부천역'],['신도림역 근처 스터디룸','신도림역']];
-const HOME={하준:'인하대역',서윤:'부평역',도윤:'신도림역',지은:'인천대입구역',민수:'주안역',서연:'부천역'};
+const HOME=TEAM?{}:{하준:'인하대역',서윤:'부평역',도윤:'신도림역',지은:'인천대입구역',민수:'주안역',서연:'부천역'};
 const TABS = [['all','전체'],['qa','Q&A'],['decision','결정'],['file','자료'],['task','할 일'],['checkin','체크인'],['spar','스파링']];
 const SEED_MEM = [
   {type:'decision',title:'싱가포르 바이어 결제 조건',content:'T/T 30% 선금, 70% 선적 후',by:'서윤',date:'11/03',src:'11/03 회의록'},
@@ -224,7 +238,7 @@ const SEED_MEM = [
   {type:'file',title:'바이어 견적서 v2.hwp',content:'FOB 단가 · 최소 주문 수량 500박스 · 회신 기한 12/22',by:'민수',date:'12/10',src:'#자료'},
   {type:'task',title:'박람회 부스 시안',content:'담당 지은',by:'지은',date:'12/10',due:'2026-12-23',owner:'지은'},
   {type:'task',title:'인코텀즈 조건 정리',content:'담당 민수',by:'민수',date:'12/12',due:'2026-12-19',owner:'민수'},
-  {type:'qa',title:'통관 서류에 원산지증명서 필요?',content:'싱가포르 FTA 특혜 받으려면 필요. 담당 민수가 발급 진행 중.',by:'서연',date:'12/05',src:'12/05 #질문-자비스'},
+  {type:'qa',title:'통관 서류에 원산지증명서 필요?',content:'싱가포르 FTA 특혜 받으려면 필요. 담당 민수가 발급 진행 중.',by:'서연',date:'12/05',src:'12/05 #질문-인하비스'},
 ];
 const AVAIL = {하준:['수 19:00','목 20:00','금 18:00'],서윤:['수 19:00','목 20:00','토 14:00'],도윤:['수 19:00','금 18:00','토 14:00'],지은:['목 20:00','수 19:00','토 14:00'],민수:['수 19:00','목 20:00'],서연:['목 20:00','수 19:00','금 18:00']};
 /* 지난 4주 활동 (시연용 예시 데이터) */
@@ -237,16 +251,16 @@ const SPAR_BANK = [
   {part:'마케팅',owner:'지은',q:'박람회 부스에서 방문객을 쇼피 스토어로 연결하는 방법은?',a:'시식 후 QR로 쇼피 스토어 연결'},
   {part:'리서치',owner:'서연',q:'FTA 특혜관세를 받으려면 어떤 서류가 필요한가요?',a:'원산지증명서'},
   {part:'발표',owner:'도윤',q:'발표에서 싱가포르 바이어 결제 조건을 물으면 뭐라고 답하나요?',a:'T/T 30% 선금, 70% 선적 후'},
-  {part:'AI·자동화',owner:'하준',q:'자비스가 답할 때 출처를 붙이는 이유는?',a:'AI 답변을 원문 기록으로 바로 확인하기 위해'},
+  {part:'AI·자동화',owner:'하준',q:'인하비스가 답할 때 출처를 붙이는 이유는?',a:'AI 답변을 원문 기록으로 바로 확인하기 위해'},
 ];
 
 /* ============ 상태 ============ */
-const KEY='jarvis_proto_v3';
-const SKEY='jarvis_secret_v2'; /* 시크릿은 팀 상태와 다른 저장소 */
+const KEY=TEAM?'inhavis_team_cache':'inhavis_demo_v1';
+const SKEY=TEAM?'inhavis_team_secret':'inhavis_demo_secret'; /* 시크릿은 팀 상태와 다른 저장소 */
 let SEC=(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return {}}})();
 function saveSec(){localStorage.setItem(SKEY,JSON.stringify(SEC))}
 let S = load() || fresh();
-function fresh(){return {msgs:{all:[],files:[],ask:[],sched:[]},mem:SEED_MEM.map((m,i)=>({...m,id:'s'+i})),polls:{},spars:{},checkins:{},zooms:{},home:{...HOME},meet:null,ch:'all',me:'m1',tab:'all',seeded:false,leader:null,lead:null,flags:{}};}
+function fresh(){return {msgs:{all:[],files:[],ask:[],sched:[]},mem:TEAM?[]:SEED_MEM.map((m,i)=>({...m,id:'s'+i})),polls:{},spars:{},checkins:{},zooms:{},home:{...HOME},geo:{},zoomLink:'',meet:null,ch:'all',me:'m1',tab:'all',seeded:false,leader:null,lead:null,flags:{}};}
 function seedTasks(){const D=864e5,n=Date.now();
   S.mem.forEach(m=>{if(m.type!=='task'||m.steps)return;
     if(m.owner==='민수'){m.steps=[{t:'인코텀즈 조건 비교표',done:true,note:'FOB·CIF·DDP 비교표 노션 업로드',by:'민수'},{t:'바이어 요구 조건 반영',done:false,due:'2026-12-16'},{t:'팀원 1명 검토 받기',done:false,due:'2026-12-19'}];m.upd=n-4*D;}
@@ -256,7 +270,7 @@ function seedTasks(){const D=864e5,n=Date.now();
   S.mem.push({id:'s_t3',type:'task',title:'바이어 응대 스크립트',content:'담당 도윤',by:'서윤',date:'12/08',due:'2026-12-18',owner:'도윤',steps:[{t:'예상 질문 10개 모으기',done:false,due:'2026-12-14'},{t:'답변 초안 만들기',done:false,due:'2026-12-16'},{t:'팀원 1명 검토 받기',done:false,due:'2026-12-18'}],upd:n-5*D,status:'진행'});
 }
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));if(TEAM){dirty=true;clearTimeout(pushT);pushT=setTimeout(pushNow,250)}}
 const $=s=>document.querySelector(s);
 const me=()=>MEMBERS.find(m=>m.id===S.me);
 const byName=n=>MEMBERS.find(m=>m.name===n);
@@ -268,31 +282,38 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 /* ============ 렌더 ============ */
 function renderSide(){
   $('#chans').innerHTML=CHANNELS.map(c=>`<div class="ch ${S.ch===c.id?'on':''}" data-ch="${c.id}"># ${c.name}<span class="n" id="n_${c.id}"></span></div>`).join('');
+  $('#secTitle').textContent=`팀원 ${N()}명 · 하나의 인하비스`;
   $('#mbrs').innerHTML=MEMBERS.map(m=>`<div class="mbr ${S.me===m.id?'on':''}" data-m="${m.id}"><div class="av" style="background:${m.color}">${m.name[0]}</div><div>${m.name}${S.leader===m.name?' <span class="lb">팀장</span>':''}<div class="role">${m.role}</div></div><div class="dot"></div></div>`).join('');
   $('#asSel').innerHTML=MEMBERS.map(m=>`<option value="${m.id}" ${S.me===m.id?'selected':''}>${m.name} (${m.role}${S.leader===m.name?' · 팀장':''})</option>`).join('');
   $('#mchans').innerHTML=CHANNELS.map(c=>`<div class="ch ${S.ch===c.id?'on':''}" data-ch="${c.id}"># ${c.name}</div>`).join('');
   const c=CHANNELS.find(c=>c.id===S.ch); $('#chTitle').textContent='# '+c.name; $('#chDesc').textContent=c.desc;
-  const chips={all:['@자비스 팀장 정하자','@자비스 이번 주 체크인 시작해줘','@자비스 이번 주 요약해줘','@자비스 할 일 마감 알려줘'],
-    files:['@자비스 견적서 핵심만 알려줘','(파일을 끌어다 놓아 보세요)'],
-    ask:['@자비스 싱가포르 바이어 결제 조건이 뭐였지?','@자비스 원산지증명서 필요해?','@자비스 스파링 시작해줘','@자비스 기억해: 대만 바이어는 샘플 2주 전 요청'],
-    sched:['@자비스 팀 캘린더 보여줘','@자비스 할 일 보드 보여줘','@자비스 무임승차 점검해줘','@자비스 다음 주 회의 잡아줘','@자비스 줌 예약해줘','@자비스 오프라인으로 만나자. 어디가 좋아?','@자비스 내 출발역 송내역','@자비스 할 일: 발표 대본 초안 @도윤 12/24','@자비스 쇼피 광고 vs 틱톡샵 결정 도와줘'],
-    secret:['@자비스 솔직히 FOB가 뭔지 아직 모르겠어','@자비스 익명으로 전달해줘: 회의가 너무 길어서 30분으로 줄였으면 해요','@자비스 결제 조건 뭐였지?','@자비스 시크릿 대화 다 지워줘']}[S.ch];
+  const chips={all:['@인하비스 팀장 정하자','@인하비스 이번 주 체크인 시작해줘','@인하비스 이번 주 요약해줘','@인하비스 할 일 마감 알려줘'],
+    files:['@인하비스 견적서 핵심만 알려줘','(파일을 끌어다 놓아 보세요)'],
+    ask:['@인하비스 싱가포르 바이어 결제 조건이 뭐였지?','@인하비스 원산지증명서 필요해?','@인하비스 스파링 시작해줘','@인하비스 기억해: 대만 바이어는 샘플 2주 전 요청'],
+    sched:['@인하비스 팀 캘린더 보여줘','@인하비스 할 일 보드 보여줘','@인하비스 무임승차 점검해줘','@인하비스 다음 주 회의 잡아줘','@인하비스 줌 예약해줘','@인하비스 오프라인으로 만나자. 어디가 좋아?','@인하비스 내 출발역 송내역','@인하비스 할 일: 발표 대본 초안 @도윤 12/24','@인하비스 쇼피 광고 vs 틱톡샵 결정 도와줘'],
+    secret:['@인하비스 솔직히 FOB가 뭔지 아직 모르겠어','@인하비스 익명으로 전달해줘: 회의가 너무 길어서 30분으로 줄였으면 해요','@인하비스 결제 조건 뭐였지?','@인하비스 시크릿 대화 다 지워줘']}[S.ch];
   $('#chips').innerHTML=chips.map(t=>`<button class="chip">${esc(t)}</button>`).join('');
 }
 function avatar(name){const m=byName(name);return `<div class="av" style="width:30px;height:30px;background:${m?m.color:'#999'}">${esc(name[0])}</div>`}
 function renderFeed(){
   const f=$('#feed'); const list=msgsOf(S.ch);
-  const banner=S.ch==='secret'?`<div class="secbar">🔒 ${esc(me().name)}님과 자비스만 보는 대화예요. 다른 팀원 화면에는 보이지 않고, 팀 기억에도 저장되지 않아요. 팀에 꼭 전하고 싶은 말은 "익명으로 전달해줘: …"라고 하면 이름을 지우고 #전체에 올려요.</div>`:'';
-  f.innerHTML=banner+list.map(renderMsg).join('') || `<div style="color:var(--mute);margin-top:30px;text-align:center">아직 대화가 없어요. 아래 버튼을 눌러 자비스를 불러보세요.</div>`;
+  const banner=S.ch==='secret'?`<div class="secbar">🔒 ${esc(me().name)}님과 인하비스만 보는 대화예요. 다른 팀원 화면에는 보이지 않고, 팀 기억에도 저장되지 않아요. 팀에 꼭 전하고 싶은 말은 "익명으로 전달해줘: …"라고 하면 이름을 지우고 #전체에 올려요.</div>`:'';
+  f.innerHTML=banner+list.map(renderMsg).join('') || `<div style="color:var(--mute);margin-top:30px;text-align:center">아직 대화가 없어요. 아래 버튼을 눌러 인하비스를 불러보세요.</div>`;
   f.scrollTop=f.scrollHeight;
 }
 function renderMsg(m){
-  const isJ=m.who==='자비스';
+  const isJ=m.who==='인하비스';
   let extra='';
   if(m.src) extra+=`<div class="src">출처 · ${esc(m.src)}</div>`;
   if(m.card) extra+=renderCard(m.card);
-  return `<div class="msg ${isJ?'j':''}">${isJ?'<div class="jav"></div>':avatar(m.who)}<div class="body"><div class="who" style="color:${isJ?'var(--cy)':(byName(m.who)||{}).color}">${isJ?'JARVIS':esc(m.who)}<span>${esc(m.t)}</span></div><div class="txt">${esc(m.text)}</div>${extra}</div></div>`;
+  return `<div class="msg ${isJ?'j':''}">${isJ?'<div class="jav"></div>':avatar(m.who)}<div class="body"><div class="who" style="color:${isJ?'var(--cy)':(byName(m.who)||{}).color}">${isJ?'INHAVIS':esc(m.who)}<span>${esc(m.t)}</span></div><div class="txt">${esc(m.text)}</div>${extra}</div></div>`;
 }
+function secArr(name){const m=byName(name);if(!m)return [];if(!TEAM)return SEC[m.id]||(SEC[m.id]=[]);return {push:(msg)=>secPush(name,msg)}}
+function secPush(name,msg){const m=byName(name);if(!m)return;
+  if(m.id===S.me){(SEC[S.me]||(SEC[S.me]=[])).push(msg);saveSec();if(S.ch==='secret')renderFeed();}
+  else if(!TEAM){(SEC[m.id]||(SEC[m.id]=[])).push(msg);saveSec();}
+  if(TEAM){secQ=secQ.then(()=>rest('inhavis_secret',{method:'POST',body:JSON.stringify({owner:name,data:msg})})).catch(netErr);}}
+let secQ=Promise.resolve();
 function msgsOf(ch){if(ch==='secret')return SEC[S.me]||(SEC[S.me]=[]);return S.msgs[ch]||[]}
 function stepsOf(t){return t.steps||[]}
 function dleft(d){return Math.round((new Date(d+'T00:00')-new Date(new Date().toDateString()))/864e5)}
@@ -301,7 +322,18 @@ function taskRow(t){const st=stepsOf(t),dn=st.filter(x=>x.done).length,pct=st.le
   <div class="bar" style="margin:5px 0"><i style="width:${pct}%"></i></div>
   ${st.map((x,i)=>`<label class="stp ${x.done?'ok':''} ${!x.done&&x.due&&dleft(x.due)<0?'late':''}"><input type="checkbox" data-step="${t.id}" data-i="${i}" ${x.done?'checked disabled':''}> ${esc(x.t)}${x.due?` <small>~${x.due.slice(5).replace('-','/')}</small>`:''}${x.note?`<small class="nt"> · ${esc(x.note)}</small>`:''}</label>`).join('')}
   <div class="tkf">마지막 업데이트 ${idle===0?'오늘':idle+'일 전'}${t.status==='검토 대기'?` · <button class="btn" data-review="${t.id}">검토 완료 (담당자 외 1명)</button>`:''}</div></div>`}
-function actScore(n){const a={...SEED_ACT[n]};
+function liveAct(n){
+  const coord=Object.values(S.polls).filter(p=>p.by===n).length+Object.values(S.checkins).filter(c=>c.by===n).length+(S.events||[]).filter(e=>e.by===n).length;
+  let ok=0,tot=0;S.mem.filter(t=>t.type==='task').forEach(t=>stepsOf(t).forEach(x=>{if((x.who||t.owner)!==n||!x.due)return;if(x.done){tot++;if(!x.doneAt||x.doneAt<=new Date(x.due+'T23:59').getTime())ok++}else if(dleft(x.due)<0)tot++}));
+  const ckT=Object.keys(S.checkins).length,ck=Object.values(S.checkins).filter(c=>c.ans[n]).length;
+  const help=S.mem.filter(m=>m.by===n&&(m.type==='note'||m.type==='file')).length+S.mem.filter(t=>t.reviewer===n).length;
+  return {coord,ok,tot,ck,ckT,help}}
+function evid(n){if(!TEAM)return SEED_EVID[n]||['(자원자)'];const a=liveAct(n);
+  return [`회의·체크인·결정 먼저 제안 ${a.coord}번`,`기한 있는 단계 ${a.tot?a.ok+'/'+a.tot+' 기한 안에':'아직 없음'}`,`체크인 응답 ${a.ckT?a.ck+'/'+a.ckT:'아직 없음'}`,`자료·정보 공유와 검토 ${a.help}번`]}
+function actScore(n){
+  if(TEAM){const all=MEMBERS.map(m=>liveAct(m.name)),a=liveAct(n);const mc=Math.max(1,...all.map(x=>x.coord)),mh=Math.max(1,...all.map(x=>x.help));
+    const r={조율:a.coord/mc,마감:a.tot?a.ok/a.tot:.5,응답:a.ckT?a.ck/a.ckT:.5,도움:a.help/mh};r.total=r.조율*.35+r.마감*.25+r.응답*.25+r.도움*.15;return r}
+  const a={...SEED_ACT[n]};
   Object.values(S.checkins).forEach(c=>{if(c.ans[n])a.ck++});
   S.mem.filter(m=>m.type==='task'&&m.owner===n).forEach(t=>stepsOf(t).forEach(x=>{if(x.done&&x.by===n&&!x.seed)a.ok+=0}));
   a.msg=Object.values(S.msgs).flat().filter(m=>m.who===n).length;
@@ -311,13 +343,13 @@ function renderCard(c){
   if(c.kind==='leader'){const L=S.lead;if(!L)return '';
     const sc=MEMBERS.map(m=>({n:m.name,...actScore(m.name)})).sort((a,b)=>b.total-a.total);
     const bars=k=>`<td><div class="mb"><i style="width:${Math.round(sc.find(x=>x.n===k.n)[k.k]*100)}%"></i></div></td>`;
-    return `<div class="card"><h4>👑 팀장 정하기</h4><div style="font-size:12px;color:var(--mute);margin-bottom:6px">지난 4주 팀 대화·할 일·체크인 기록만 봤어요. 성격이나 능력 점수가 아니라 "팀장 일에 해당하는 행동"을 얼마나 했는지예요.</div>
+    return `<div class="card"><h4>👑 팀장 정하기</h4><div style="font-size:12px;color:var(--mute);margin-bottom:6px">${TEAM?'지금까지 쌓인':'지난 4주'} 팀 대화·할 일·체크인 기록만 봤어요.${TEAM&&MEMBERS.every(m=>{const a=liveAct(m.name);return a.coord+a.tot+a.ckT+a.help<3})?' 아직 기록이 적어서 참고만 하세요. 1~2주 써 본 뒤 정하면 더 정확해요.':''} 성격이나 능력 점수가 아니라 "팀장 일에 해당하는 행동"을 얼마나 했는지예요.</div>
     <table class="cmp lt"><tr><th></th><th>조율</th><th>마감</th><th>응답</th><th>도움</th></tr>${sc.map(x=>`<tr class="${L.cands.includes(x.n)?'hl':''}"><th>${esc(x.n)}</th>${['조율','마감','응답','도움'].map(k=>bars({n:x.n,k})).join('')}</tr>`).join('')}</table>
     <div style="font-size:11px;color:var(--mute);margin:4px 0 8px">조율: 회의·결정을 먼저 제안 · 마감: 할 일을 기한 안에 끝냄 · 응답: 체크인 응답 · 도움: 다른 사람 질문에 답함</div>
-    ${L.cands.map(n=>`<div class="lc"><b>${esc(n)}</b>${L.vol.includes(n)?' <span class="lb">자원</span>':''}<ul>${(SEED_EVID[n]||['(자원자)']).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`).join('')}
-    ${L.done?(L.ok?`<div style="color:var(--ok)">팀장: ${esc(L.done)} (본인 수락)</div>`:`<div class="ans">${esc(L.done)}님이 4표를 받았어요. 본인이 수락해야 확정돼요. <button class="btn" data-lacc="1">수락</button> <button class="btn" data-lacc="0">사양</button></div>`)
-    :`<div style="margin-top:6px">${L.cands.map((n,i)=>{const v=L.votes[n]||[];return `<div class="opt"><button data-lvote="${esc(n)}">${esc(n)} 투표</button><div class="bar"><i style="width:${v.length/6*100}%"></i></div><div class="voters">${v.length}/6</div></div>`}).join('')}<button class="btn" data-lvol="1" style="margin-top:6px">✋ 내가 해볼게요 (자원)</button></div>`}
-    <div style="font-size:11px;color:var(--mute);margin-top:6px">자비스는 추천만 해요. 투표 4표 + 본인 수락으로 사람이 정해요. 이 표는 팀장을 정한 뒤 바로 숨겨요. (기록은 시연용 예시)</div></div>`}
+    ${L.cands.map(n=>`<div class="lc"><b>${esc(n)}</b>${L.vol.includes(n)?' <span class="lb">자원</span>':''}<ul>${evid(n).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`).join('')}
+    ${L.done?(L.ok?`<div style="color:var(--ok)">팀장: ${esc(L.done)} (본인 수락)</div>`:`<div class="ans">${esc(L.done)}님이 ${NEED()}표를 받았어요. 본인이 수락해야 확정돼요. <button class="btn" data-lacc="1">수락</button> <button class="btn" data-lacc="0">사양</button></div>`)
+    :`<div style="margin-top:6px">${L.cands.map((n,i)=>{const v=L.votes[n]||[];return `<div class="opt"><button data-lvote="${esc(n)}">${esc(n)} 투표</button><div class="bar"><i style="width:${v.length/N()*100}%"></i></div><div class="voters">${v.length}/${N()}</div></div>`}).join('')}<button class="btn" data-lvol="1" style="margin-top:6px">✋ 내가 해볼게요 (자원)</button></div>`}
+    <div style="font-size:11px;color:var(--mute);margin-top:6px">인하비스는 추천만 해요. 투표 ${NEED()}표 + 본인 수락으로 사람이 정해요. 이 표는 팀장을 정한 뒤 바로 숨겨요. ${TEAM?'':'(기록은 시연용 예시)'}</div></div>`}
   if(c.kind==='offcal'){const e=(S.events||[]).find(x=>x.id===c.id);if(!e)return '';
     return `<div class="card offc"><h4>📍 오프라인 만남 · 캘린더 등록</h4><div class="zrow"><span>일시</span><b>${esc(fmtDate(new Date(e.start)))} (2시간)</b></div><div class="zrow"><span>장소</span><b>${esc(e.where)}</b></div><div class="km">${(e.per||[]).map(x=>`<span>${esc(x.n)} ${x.km}km</span>`).join('')}</div><div class="zrow"><span>알림</span><b>출발 준비 1시간 전 · 지각하면 #일정에 한 줄</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-evics="${e.id}">📅 내 캘린더에 추가 (.ics)</button><a class="btn" style="text-decoration:none" href="https://map.naver.com/p/search/${encodeURIComponent(e.station)}" target="_blank">🗺 지도</a><button class="btn" data-calshow="1">팀 캘린더 보기</button></div></div>`}
   if(c.kind==='cal'){const evs=(S.events||[]).slice().sort((a,b)=>a.start-b.start);const now_=new Date();
@@ -331,17 +363,17 @@ function renderCard(c){
     return `<div class="card esc"><h4>🔔 팀장에게만 보이는 알림</h4><div>${esc(f.who)}님의 "${esc(t.title)}"이(가) ${esc(f.why)}. 24시간 전 본인에게 먼저 개인 메시지를 보냈지만 업데이트가 없어요.</div><div style="font-size:12px;color:var(--mute);margin:6px 0">비난보다 사정을 먼저 들어 주세요. 어떻게 할지는 팀장이 정해요.</div>
     ${f.done?`<div style="color:var(--ok)">팀장 결정: ${esc(f.done)}</div>`:`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-lead="${c.id}" data-act="talk">💬 1:1로 사정 듣기</button><button class="btn" data-lead="${c.id}" data-act="extend">⏳ 마감 3일 연장</button><button class="btn" data-lead="${c.id}" data-act="split">🤝 남은 단계 나누기</button><button class="btn" data-lead="${c.id}" data-act="agenda">🗒 회의 안건으로</button></div>`}</div>`}
   if(c.kind==='fmt'){const z=S.meet;const d=c.done||(z&&z.fmtDone&&z.id===c.id?z.fmtDone:'');
-    return `<div class="card"><h4>회의 방식 · ${esc(c.time)}</h4>${d?`<div style="color:var(--ok)">선택: ${esc(d)}</div>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-fmt="zoom" data-id="${c.id}">💻 줌으로 예약</button><button class="btn" data-fmt="off" data-id="${c.id}">📍 오프라인으로 만나기</button></div><div style="font-size:11px;color:var(--mute);margin-top:6px">방식은 팀이 골라요. 자비스는 예약과 장소 후보만 준비해요.</div>`}</div>`}
+    return `<div class="card"><h4>회의 방식 · ${esc(c.time)}</h4>${d?`<div style="color:var(--ok)">선택: ${esc(d)}</div>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-fmt="zoom" data-id="${c.id}">💻 줌으로 예약</button><button class="btn" data-fmt="off" data-id="${c.id}">📍 오프라인으로 만나기</button></div><div style="font-size:11px;color:var(--mute);margin-top:6px">방식은 팀이 골라요. 인하비스는 예약과 장소 후보만 준비해요.</div>`}</div>`}
   if(c.kind==='zoom'){const z=S.zooms[c.id];
-    return `<div class="card zoom"><h4>💻 줌 회의 예약 · ${esc(z.title)}</h4><div class="zrow"><span>일시</span><b>${esc(z.whenText)} (60분)</b></div><div class="zrow"><span>회의 ID</span><b>${esc(z.mid)}</b></div><div class="zrow"><span>암호</span><b>${esc(z.pw)}</b></div><div class="zrow"><span>링크</span><b style="word-break:break-all">${esc(z.link)}</b></div><div class="zrow"><span>참석</span><b>${MEMBERS.map(m=>m.name).join(', ')} + 자비스(회의록)</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-ics="${c.id}">📅 캘린더에 추가 (.ics)</button><button class="btn" data-remind="${c.id}">⏰ 10분 전 알림 미리보기</button><button class="btn" disabled style="opacity:.45">줌 열기</button></div><div style="font-size:11px;color:var(--mute);margin-top:6px">시연용 예약 카드예요. 링크와 ID는 가짜라 접속되지 않아요. 실제 버전은 팀 줌 계정을 연결해 진짜 회의를 만들어요.</div></div>`}
+    return `<div class="card zoom"><h4>💻 줌 회의 예약 · ${esc(z.title)}</h4><div class="zrow"><span>일시</span><b>${esc(z.whenText)} (60분)</b></div><div class="zrow"><span>회의 ID</span><b>${esc(z.mid)}</b></div><div class="zrow"><span>암호</span><b>${esc(z.pw)}</b></div><div class="zrow"><span>링크</span><b style="word-break:break-all">${z.real?`<a href="${esc(z.link)}" target="_blank" style="color:var(--cy)">${esc(z.link)}</a>`:esc(z.link)}</b></div><div class="zrow"><span>참석</span><b>${MEMBERS.map(m=>m.name).join(', ')} + 인하비스(회의록)</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-ics="${c.id}">📅 캘린더에 추가 (.ics)</button><button class="btn" data-remind="${c.id}">⏰ 10분 전 알림 미리보기</button>${z.real?`<a class="btn" style="text-decoration:none" href="${esc(z.link)}" target="_blank">줌 열기</a>`:'<button class="btn" disabled style="opacity:.45">줌 열기</button>'}</div>${z.real?'':'<div style="font-size:11px;color:var(--mute);margin-top:6px">시연용 예약 카드예요. 링크와 ID는 가짜라 접속되지 않아요.</div>'}</div>`}
   if(c.kind==='place'){const p=S.polls[c.id];
-    return `<div class="card"><h4>📍 ${esc(p.title)}</h4>${p.cands.map((cd,i)=>{const v=p.votes[i]||[];return `<div class="place"><div class="opt"><button data-vote="${c.id}" data-i="${i}">${i+1}. ${esc(cd.name)}</button><div class="bar"><i style="width:${v.length/6*100}%"></i></div><div class="voters">${v.length}/6</div></div><div class="km">${cd.per.map(x=>`<span>${esc(x.n)} ${x.km}km</span>`).join('')}</div><div class="km2">가장 먼 사람 ${cd.max}km · 평균 ${cd.avg}km · <a href="https://map.naver.com/p/search/${encodeURIComponent(cd.station)}" target="_blank">지도에서 보기</a></div></div>`}).join('')}${p.done?`<div style="color:var(--ok);margin-top:6px">확정: ${esc(p.done)}</div>`:''}<div style="font-size:11px;color:var(--mute);margin-top:6px">각자 출발역 기준 직선거리(대략)예요. 실제 이동시간은 지도에서 확인하세요. 집 주소는 받지 않고 가까운 역만 써요.</div></div>`}
+    return `<div class="card"><h4>📍 ${esc(p.title)}</h4>${p.cands.map((cd,i)=>{const v=p.votes[i]||[];return `<div class="place"><div class="opt"><button data-vote="${c.id}" data-i="${i}">${i+1}. ${esc(cd.name)}</button><div class="bar"><i style="width:${v.length/N()*100}%"></i></div><div class="voters">${v.length}/${N()}</div></div><div class="km">${cd.per.map(x=>`<span>${esc(x.n)} ${x.km}km</span>`).join('')}</div><div class="km2">가장 먼 사람 ${cd.max}km · 평균 ${cd.avg}km · <a href="https://map.naver.com/p/search/${encodeURIComponent(cd.station)}" target="_blank">지도에서 보기</a></div></div>`}).join('')}${p.done?`<div style="color:var(--ok);margin-top:6px">확정: ${esc(p.done)}</div>`:''}<div style="font-size:11px;color:var(--mute);margin-top:6px">각자 출발역 기준 직선거리(대략)예요. 실제 이동시간은 지도에서 확인하세요. 집 주소는 받지 않고 가까운 역만 써요.</div></div>`}
   if(c.kind==='poll'){const p=S.polls[c.id];const tot=MEMBERS.length;
     return `<div class="card"><h4>${esc(p.title)}</h4>${p.opts.map((o,i)=>{const v=p.votes[i]||[];return `<div class="opt"><button data-vote="${c.id}" data-i="${i}">${esc(o)}</button><div class="bar"><i style="width:${v.length/tot*100}%"></i></div><div class="voters">${v.length}/${tot} ${esc(v.join(','))}</div></div>`}).join('')}${p.done?`<div style="color:var(--ok);margin-top:6px">확정: ${esc(p.done)}</div>`:''}</div>`}
   if(c.kind==='decision'){const p=S.polls[c.id];
-    return `<div class="card"><h4>결정 카드 · ${esc(p.title)}</h4><table class="cmp"><tr><th></th><th>${esc(p.opts[0])}</th><th>${esc(p.opts[1])}</th></tr>${p.rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table><div style="margin-top:8px">${p.opts.map((o,i)=>{const v=p.votes[i]||[];return `<div class="opt"><button data-vote="${c.id}" data-i="${i}">${esc(o)} 투표</button><div class="bar"><i style="width:${v.length/6*100}%"></i></div><div class="voters">${v.length}/6</div></div>`}).join('')}</div>${p.done?`<div style="color:var(--ok)">팀 결정: ${esc(p.done)} (결정은 사람이, 자비스는 기록만)</div>`:''}</div>`}
+    return `<div class="card"><h4>결정 카드 · ${esc(p.title)}</h4><table class="cmp"><tr><th></th><th>${esc(p.opts[0])}</th><th>${esc(p.opts[1])}</th></tr>${p.rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table><div style="margin-top:8px">${p.opts.map((o,i)=>{const v=p.votes[i]||[];return `<div class="opt"><button data-vote="${c.id}" data-i="${i}">${esc(o)} 투표</button><div class="bar"><i style="width:${v.length/N()*100}%"></i></div><div class="voters">${v.length}/${N()}</div></div>`}).join('')}</div>${p.done?`<div style="color:var(--ok)">팀 결정: ${esc(p.done)} (결정은 사람이, 인하비스는 기록만)</div>`:''}</div>`}
   if(c.kind==='checkin'){const ck=S.checkins[c.id];const done=Object.keys(ck.ans);
-    return `<div class="card"><h4>이번 주 체크인 · ${done.length}/6 응답</h4>${MEMBERS.map(m=>`<div style="font-size:12px;margin:3px 0"><b style="color:${m.color}">${m.name}</b> ${ck.ans[m.name]?esc(ck.ans[m.name]):'<span style="color:var(--mute)">미응답</span>'}</div>`).join('')}${ck.ans[me().name]?'':`<div class="ans"><input placeholder="${me().name}: 한 것 / 할 것 / 막힌 것" id="ck_${c.id}"><button class="btn" data-ck="${c.id}">제출</button></div>`}</div>`}
+    return `<div class="card"><h4>이번 주 체크인 · ${done.length}/${N()} 응답</h4>${MEMBERS.map(m=>`<div style="font-size:12px;margin:3px 0"><b style="color:${m.color}">${m.name}</b> ${ck.ans[m.name]?esc(ck.ans[m.name]):'<span style="color:var(--mute)">미응답</span>'}</div>`).join('')}${ck.ans[me().name]?'':`<div class="ans"><input placeholder="${me().name}: 한 것 / 할 것 / 막힌 것" id="ck_${c.id}"><button class="btn" data-ck="${c.id}">제출</button></div>`}</div>`}
   if(c.kind==='spar'){const sp=S.spars[c.id];
     return `<div class="card"><h4>스파링 · ${esc(sp.part)} 파트 질문 → ${esc(sp.to)}님</h4><div>${esc(sp.q)}</div>${sp.res?`<div style="margin-top:6px;font-size:12px">답: ${esc(sp.ans)} · 확신 ${sp.conf}/5 → <b style="color:${sp.res==='위험'?'var(--red)':'var(--ok)'}">${esc(sp.resText)}</b><br><span style="color:var(--mute)">기준 답: ${esc(sp.a)}</span></div>`:`<div class="ans"><input id="sp_${c.id}" placeholder="${esc(sp.to)}님의 답"><select id="spc_${c.id}">${[1,2,3,4,5].map(n=>`<option ${n===3?'selected':''}>${n}</option>`).join('')}</select><button class="btn" data-sp="${c.id}">답하기</button></div><div style="font-size:11px;color:var(--mute);margin-top:4px">말하는 사람을 ${esc(sp.to)}님으로 바꿔서 답해 보세요. 확신도 1~5</div>`}</div>`}
   return '';
@@ -356,42 +388,44 @@ function renderMem(){
     return `<div class="mi ${m.fresh?'new':''}"><div class="t">${lab[m.type]||''} · ${esc(m.title)}${dd}</div><div>${esc(m.content)}${pr}</div><div class="m">${esc(m.by)} · ${esc(m.date)}${m.src?' · '+esc(m.src):''}</div></div>`}).join('')||'<div style="color:var(--mute)">비어 있어요</div>';
 }
 function renderAll(){renderSide();renderFeed();renderMem();renderMode();}
-function renderMode(){const ai=!!localStorage.getItem('jarvis_key');$('#mode').textContent=ai?'AI 모드 (Claude)':'데모 모드';$('#mode').className='mode'+(ai?' ai':'');$('#modeM').textContent=ai?'AI 모드':'데모 모드'}
+function renderMode(){const ai=aiOn();$('#mode').textContent=ai?'AI 모드 (Claude)':'데모 모드';$('#mode').className='mode'+(ai?' ai':'');$('#modeM').textContent=ai?'AI 모드':'데모 모드'}
 
 /* ============ 메시지 ============ */
-function post(ch,who,text,extra={}){if(ch==='secret'){msgsOf('secret').push({who,text,t:now(),...extra});saveSec();if(S.ch==='secret')renderFeed();return}S.msgs[ch].push({who,text,t:now(),...extra});save();if(ch===S.ch)renderFeed();else{const n=$('#n_'+ch);if(n){n.style.display='inline';n.textContent='new'}}}
+function post(ch,who,text,extra={}){if(ch==='secret'){secPush(me().name,{who,text,t:now(),...extra});return}S.msgs[ch].push({who,text,t:now(),...extra});save();if(ch===S.ch)renderFeed();else{const n=$('#n_'+ch);if(n){n.style.display='inline';n.textContent='new'}}}
 function remember(item){S.mem.forEach(m=>m.fresh=false);S.mem.push({id:uid(),date:today(),fresh:true,...item});save();renderMem();}
-function jsay(text,extra={},ch=S.ch){post(ch,'자비스',text,extra);speak(text);}
+function jsay(text,extra={},ch=S.ch){post(ch,'인하비스',text,extra);speak(text);}
 function speak(t){if(!$('#voice').checked||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.replace(/[①-⑨•·#@]/g,' ').slice(0,180));u.lang='ko-KR';u.rate=1.05;u.pitch=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}
 function thinking(on){$('#orb').classList.toggle('think',on);$('#orbM').classList.toggle('think',on)}
 
 async function onSend(text){
   text=text.trim(); if(!text) return;
   const who=me().name; post(S.ch,who,text);
-  if(S.ch==='secret'&&!/자비스|jarvis/i.test(text)) text='@자비스 '+text;
-  if(!/자비스|jarvis/i.test(text)) return;
+  if((S.ch==='secret'||S.ch==='ask')&&!/인하비스|인비|inhavis|jarvis|자비스/i.test(text)) text='@인하비스 '+text;
+  if(!/인하비스|인비|inhavis|jarvis|자비스/i.test(text)) return;
   thinking(true); await new Promise(r=>setTimeout(r,450));
   if(S.ch==='secret'){try{await secretReply(text,who)}catch(e){jsay('AI 연결에 실패해서 데모로 답할게요.');}thinking(false);return}
   try{
-    if(localStorage.getItem('jarvis_key')) await aiReply(text,who); else demoReply(text,who);
+    if(aiOn()) await aiReply(text,who); else demoReply(text,who);
   }catch(e){jsay('AI 연결에 실패해서 데모 모드로 답할게요. ('+e.message+')');demoReply(text,who);}
   thinking(false);
 }
 
 /* ============ 데모 두뇌 (규칙 기반) ============ */
 function demoReply(text,who){
-  const t=text.replace(/@?자비스|jarvis/ig,'').trim();
-  if(/기억해/.test(t)){const c=t.split(/기억해[:：]?/)[1]?.trim()||t;remember({type:'note',title:c.slice(0,24),content:c,by:who,src:`${who} · #${chName()}`});return jsay(`기억했어요. 이제 6명 누가 물어도 같은 내용으로 답할게요.\n→ ${c}`);}
+  const t=text.replace(/@?(인하비스|인비|inhavis|jarvis|자비스)/ig,'').trim();
+  if(/기억해/.test(t)){const c=t.split(/기억해[:：]?/)[1]?.trim()||t;remember({type:'note',title:c.slice(0,24),content:c,by:who,src:`${who} · #${chName()}`});return jsay(`기억했어요. 이제 ${N()}명 누가 물어도 같은 내용으로 답할게요.\n→ ${c}`);}
   if(/팀장/.test(t)&&/정하|뽑|추천|누가/.test(t)) return startLeader(who);
   if(/무임|점검/.test(t)) return audit(who);
   if(/보드|진행\s?상황/.test(t)) return showBoard();
   if(/24시간|하루 지나/.test(t)) return escalate(who);
+  if(/줌/.test(t)&&/링크/.test(t)&&/http/.test(t)) return setZoomLink(text,who);
   if(/캘린더|달력/.test(t)) return showCal();
   if(/출발/.test(t)&&/역/.test(t)) return setHome(t,who);
+  if(/줌/.test(t)&&/링크/.test(t)&&/http/.test(t)) return setZoomLink(text,who);
   if(/줌|zoom|화상|온라인/i.test(t)) return startZoom(who);
   if(/오프라인|대면|만나|만남|장소|어디서/.test(t)) return startPlace(who);
   if(/체크인/.test(t)) return startCheckin(who);
-  if(/회의|미팅/.test(t)&&/잡|일정|언제|시간/.test(t)) return startPoll(who);
+  if(/회의|미팅/.test(t)&&/잡|일정|언제|시간/.test(t)) return startPoll(who,t);
   if(/vs|VS|결정/.test(t)) return startDecision(t,who);
   if(/스파링|연습|퀴즈/.test(t)) return startSpar(who);
   if(/할\s?일[:：]/.test(t)) return addTask(t,who);
@@ -405,52 +439,55 @@ function chName(){return CHANNELS.find(c=>c.id===S.ch).name}
 function startLeader(who){
   if(S.leader) return jsay(`지금 팀장은 ${S.leader}님이에요. 바꾸려면 팀 전체 투표가 필요해요. #전체에서 "팀장 다시 정하자"라고 하면 투표를 열게요.`);
   const sc=MEMBERS.map(m=>({n:m.name,...actScore(m.name)})).sort((a,b)=>b.total-a.total);
-  S.lead={cands:sc.slice(0,2).map(x=>x.n),vol:[],votes:{},done:null,ok:false};
-  jsay(`팀장 후보를 대화 기록으로 추려 봤어요. 회의·결정을 먼저 제안한 횟수, 할 일 마감, 체크인 응답, 다른 사람을 도운 횟수를 봤어요.\n추천은 ${sc[0].n}님, ${sc[1].n}님이에요. 근거는 카드에 있어요.\n하고 싶은 사람은 "자원"을 눌러 후보에 들어올 수 있어요. 정하는 건 여러분이에요.`,{card:{kind:'leader',id:'lead'}},'all');
+  S.lead={cands:sc.slice(0,N()<=3?1:2).map(x=>x.n),vol:[],votes:{},done:null,ok:false};
+  jsay(`팀장 후보를 대화 기록으로 추려 봤어요. 회의·결정을 먼저 제안한 횟수, 할 일 마감, 체크인 응답, 다른 사람을 도운 횟수를 봤어요.\n추천은 ${N()<=3?sc[0].n+'님':sc[0].n+'님, '+sc[1].n+'님'}이에요. 근거는 카드에 있어요.\n하고 싶은 사람은 "자원"을 눌러 후보에 들어올 수 있어요. 정하는 건 여러분이에요.`,{card:{kind:'leader',id:'lead'}},'all');
   if(S.ch!=='all'){S.ch='all';renderAll();}
 }
 /* ============ 할 일 · 무임승차 방지 ============ */
-function showBoard(){jsay('팀 할 일 보드예요. 누가 어느 단계에서 멈췄는지 6명 모두 같은 화면을 봐요.',{card:{kind:'board',id:uid()}});}
-function audit(who){
+function showBoard(){jsay('팀 할 일 보드예요. 누가 어느 단계에서 멈췄는지 팀원 모두 같은 화면을 봐요.',{card:{kind:'board',id:uid()}});}
+function audit(who,ch=S.ch,auto=false){
   const ts=S.mem.filter(m=>m.type==='task'&&m.status!=='완료');const hits=[];
   ts.forEach(t=>{const late=stepsOf(t).filter(x=>!x.done&&x.due&&dleft(x.due)<0);const idle=t.upd?Math.floor((Date.now()-t.upd)/864e5):0;
-    if(late.length||idle>=3) hits.push({t,why:late.length?`"${late[0].t}" 단계가 기한(${late[0].due.slice(5).replace('-','/')})을 넘겼고 ${idle}일째 업데이트가 없어요`:`${idle}일째 업데이트가 없어요`});});
-  if(!hits.length) return jsay('멈춘 할 일이 없어요. 모두 진행 중이에요.');
-  hits.forEach(h=>{const m=byName(h.t.owner);const arr=SEC[m.id]||(SEC[m.id]=[]);
-    arr.push({who:'자비스',t:now(),text:`${h.t.owner}님, "${h.t.title}" ${h.why.replace(/요$/,'요.')}\n혹시 막힌 게 있으면 여기(시크릿)에 편하게 말해 주세요. 팀에는 안 보여요.\n단계를 체크하거나 "조금 늦어요"라고만 남겨도 괜찮아요. 24시간 안에 소식이 없으면 팀장님께만 알려요.`});
-    S.flags[uid()]={task:h.t.id,who:h.t.owner,why:h.why,stage:'nudge'};});
+    if(late.length||idle>=3) hits.push({t,why:late.length?`"${late[0].t}" 단계가 기한(${late[0].due.slice(5).replace('-','/')})을 넘겼어요${idle>=1?`. ${idle}일째 업데이트가 없어요`:''}`:`${idle}일째 업데이트가 없어요`});});
+  const flagged=new Set(Object.values(S.flags).filter(f=>f.stage==='nudge'||f.stage==='escal').map(f=>f.task));
+  if(auto){for(let i=hits.length-1;i>=0;i--)if(flagged.has(hits[i].t.id))hits.splice(i,1)}
+  if(!hits.length) return auto?null:jsay('멈춘 할 일이 없어요. 모두 진행 중이에요.',{},ch);
+  hits.forEach(h=>{const m=byName(h.t.owner);const arr=secArr(m.name);
+    arr.push({who:'인하비스',t:now(),text:`${h.t.owner}님, "${h.t.title}" ${h.why.replace(/요$/,'요.')}\n혹시 막힌 게 있으면 여기(시크릿)에 편하게 말해 주세요. 팀에는 안 보여요.\n단계를 체크하거나 "조금 늦어요"라고만 남겨도 괜찮아요. 24시간 안에 소식이 없으면 팀장님께만 알려요.`});
+    S.flags[uid()]={task:h.t.id,who:h.t.owner,why:h.why,stage:'nudge',at:Date.now()};});
   saveSec();save();
-  jsay(`할 일 ${ts.length}개를 점검했어요. 멈춘 게 ${hits.length}개 있어요.\n${hits.map(h=>`• ${h.t.title} (${h.t.owner})`).join('\n')}\n공개적으로 지적하지 않고, 먼저 본인에게만 시크릿으로 물어봤어요. 24시간 안에 업데이트가 없으면 ${S.leader?'팀장 '+S.leader+'님':'팀장'}에게만 알려요.${S.leader?'':'\n아직 팀장이 없어요. 알림을 받을 사람이 있어야 하니 "팀장 정하자"부터 해 주세요.'}\n(시연: "@자비스 24시간 지났어"라고 하면 다음 단계를 볼 수 있어요.)`);
+  jsay(`할 일 ${ts.length}개를 점검했어요. 멈춘 게 ${hits.length}개 있어요.\n${hits.map(h=>`• ${h.t.title} (${h.t.owner})`).join('\n')}\n공개적으로 지적하지 않고, 먼저 본인에게만 시크릿으로 물어봤어요. 24시간 안에 업데이트가 없으면 ${S.leader?'팀장 '+S.leader+'님':'팀장'}에게만 알려요.${S.leader?'':'\n아직 팀장이 없어요. 알림을 받을 사람이 있어야 하니 "팀장 정하자"부터 해 주세요.'}\n${TEAM?'':'(시연: "@인하비스 24시간 지났어"라고 하면 다음 단계를 볼 수 있어요.)'}`,{},ch);
 }
-function escalate(who){
-  const fs_=Object.entries(S.flags).filter(([k,f])=>f.stage==='nudge');
-  if(!fs_.length) return jsay('팀장에게 넘길 알림이 없어요. 먼저 "무임승차 점검"을 해 주세요.');
+function escalate(who,ch=S.ch,auto=false){
+  const fs_=Object.entries(S.flags).filter(([k,f])=>f.stage==='nudge'&&(!TEAM||!f.at||Date.now()-f.at>=864e5));
+  if(auto&&(!fs_.length||!S.leader))return;
+  if(!fs_.length) return jsay(TEAM?'본인에게 물어본 지 24시간이 지난 알림이 아직 없어요. 24시간이 지나면 자동으로 팀장에게만 알려요.':'팀장에게 넘길 알림이 없어요. 먼저 "무임승차 점검"을 해 주세요.',{},ch);
   if(!S.leader) return jsay('팀장이 없어서 알릴 사람이 없어요. "팀장 정하자"로 먼저 정해 주세요.');
-  const L=byName(S.leader);const arr=SEC[L.id]||(SEC[L.id]=[]);
-  fs_.forEach(([k,f])=>{const t=S.mem.find(m=>m.id===f.task);if(t.upd>Date.now()-864e5){f.stage='ok';return}f.stage='escal';arr.push({who:'자비스',t:now(),text:'팀장님께만 보내는 알림이에요.',card:{kind:'escal',id:k}});});
+  const L=byName(S.leader);const arr=secArr(L.name);
+  fs_.forEach(([k,f])=>{const t=S.mem.find(m=>m.id===f.task);if(t.upd>Date.now()-864e5){f.stage='ok';return}f.stage='escal';arr.push({who:'인하비스',t:now(),text:'팀장님께만 보내는 알림이에요.',card:{kind:'escal',id:k}});});
   saveSec();save();
   const n=fs_.filter(([k,f])=>f.stage==='escal').length;
-  jsay(n?`24시간 동안 업데이트가 없는 할 일 ${n}개를 팀장 ${S.leader}님에게만 알렸어요. 다른 팀원에게는 보이지 않아요. (말하는 사람을 ${S.leader}님으로 바꾸고 🔒 시크릿을 열어 보세요.)`:'그사이 모두 업데이트했어요. 팀장에게 알릴 건 없어요.');
+  jsay(n?`24시간 동안 업데이트가 없는 할 일 ${n}개를 팀장 ${S.leader}님에게만 알렸어요. 다른 팀원에게는 보이지 않아요. (말하는 사람을 ${S.leader}님으로 바꾸고 🔒 시크릿을 열어 보세요.)`:'그사이 모두 업데이트했어요. 팀장에게 알릴 건 없어요.',{},ch);
 }
 
 /* ============ 시크릿 ============ */
 async function secretReply(text,who){
-  const t=text.replace(/@?자비스|jarvis/ig,'').trim();
-  if(/지워/.test(t)){SEC[S.me]=[];saveSec();renderFeed();return jsay('시크릿 대화를 모두 지웠어요. 이 기기에도 남지 않아요.');}
+  const t=text.replace(/@?(인하비스|인비|inhavis|jarvis|자비스)/ig,'').trim();
+  if(/지워/.test(t)){SEC[S.me]=[];saveSec();if(TEAM)await rest('inhavis_secret?owner=eq.'+encodeURIComponent(me().name),{method:'DELETE'}).catch(netErr);renderFeed();return jsay('시크릿 대화를 모두 지웠어요. 이 기기에도 남지 않아요.');}
   if(/익명/.test(t)){
     let c=(t.split(/전달해\s?줘[:：]?|익명으로[^:：]*[:：]/)[1]||'').trim();
     if(!c) return jsay('익명으로 전할 내용을 "익명으로 전달해줘: …" 형태로 적어 주세요.');
     MEMBERS.forEach(m=>{c=c.split(m.name).join('한 팀원')});
     c=c.replace(/(제|내|저)가/g,'제가');
-    post('all','자비스',`한 팀원이 익명으로 의견을 남겼어요.
+    post('all','인하비스',`한 팀원이 익명으로 의견을 남겼어요.
 "${c}"
-누가 보냈는지는 자비스도 기록하지 않아요. 다음 회의 안건에 올려 둘게요.`);
+누가 보냈는지는 인하비스도 기록하지 않아요. 다음 회의 안건에 올려 둘게요.`);
     return jsay('이름을 지우고 #전체에 올렸어요. 누가 보냈는지는 어디에도 남지 않아요. 말투가 공격적이면 올리기 전에 부드럽게 바꿔 드릴 수도 있어요.');
   }
   const pq=SEC['_q_'+S.me];
   if(pq&&!/\?|뭐|알려/.test(t)){delete SEC['_q_'+S.me];saveSec();const ok=tokens(pq.a).some(w=>t.includes(w));
     return jsay(ok?`맞았어요. 이제 ${pq.part} 파트 질문이 와도 답할 수 있어요. 이 결과도 팀에는 안 남아요.`:`조금 달라요. 기준 답은 "${pq.a}"예요. 시크릿에서 며칠 뒤 한 번 더 물어볼게요.`);}
-  if(/기억해/.test(t)) return jsay('시크릿에서는 팀 기억에 저장하지 않아요. 팀이 알아야 할 내용이면 #질문-자비스에서 "기억해"라고 해 주세요.');
+  if(/기억해/.test(t)) return jsay('시크릿에서는 팀 기억에 저장하지 않아요. 팀이 알아야 할 내용이면 #질문-인하비스에서 "기억해"라고 해 주세요.');
   if(/모르겠|모름|이해가 안|헷갈/.test(t)){
     const hit=SPAR_BANK.find(q=>t.includes(q.q.split(/[와과의]/)[0].slice(0,3)))||(/FOB|CIF|인코텀즈/i.test(t)?SPAR_BANK[0]:null);
     if(hit){SEC['_q_'+S.me]=hit;saveSec();}
@@ -459,7 +496,7 @@ async function secretReply(text,who){
 이해했는지 한 문제만 낼게요 → "${hit.q}"
 답을 여기 적으면 채점해 드려요. 기록은 남지 않아요.`:'\n어떤 부분이 막히는지 한 줄로 더 적어 주면 쉬운 말로 풀어 드릴게요.'}`);
   }
-  if(localStorage.getItem('jarvis_key')){
+  if(aiOn()){
     const raw=await callClaude([{role:'user',content:who+': '+t}],SYS()+'\n지금은 1:1 시크릿 대화다. 이 대화는 팀 기억에 저장하지 않는다. remember는 항상 빈 배열.');
     let o;try{o=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))}catch(e){o={reply:raw}}
     return jsay(o.reply||raw,o.source?{src:o.source}:{});
@@ -473,34 +510,50 @@ function nextDate(slot){const [d,hm]=slot.split(' ');const [h,mi]=hm.split(':').
 function fmtDate(x){return `${x.getMonth()+1}/${x.getDate()}(${DAYS[x.getDay()]}) ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`}
 function meetSlot(){return S.meet&&S.meet.slot}
 function askFormat(slot){const id=uid();S.meet={slot,id};jsay(`${slot}로 정해졌어요. 이번 회의는 어떻게 할까요?`,{card:{kind:'fmt',id,time:fmtDate(nextDate(slot))}},'sched');}
+function setZoomLink(t,who){const u=(t.match(/https?:\/\/\S*zoom\.us\/\S+/i)||[])[0];
+  if(!u) return jsay('줌 링크를 찾지 못했어요. "@인하비스 줌 링크 https://zoom.us/j/..." 형식으로 보내 주세요. 줌 앱 → 회의 → 개인 회의실(PMI) → 초대 링크 복사에서 얻을 수 있어요.');
+  S.zoomLink=u;S.zoomBy=who;save();jsay(`${who}님의 줌 링크를 팀 회의실로 등록했어요. 이제 회의가 확정되면 이 링크로 예약 카드를 만들어요. 링크는 우리 팀만 볼 수 있어요.`);}
 function startZoom(who){
-  const slot=meetSlot(); if(!slot) return jsay('먼저 회의 시간을 정해야 줌을 예약할 수 있어요. "@자비스 다음 주 회의 잡아줘"로 시간 투표부터 해요.');
-  const x=nextDate(slot);const r=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join('');
+  const slot=meetSlot(); if(!slot) return jsay('먼저 회의 시간을 정해야 줌을 예약할 수 있어요. "@인하비스 다음 주 회의 잡아줘"로 시간 투표부터 해요.');
+  if(TEAM&&!S.zoomLink) return jsay('아직 팀 줌 링크가 없어요. 한 명이 "@인하비스 줌 링크 https://zoom.us/j/..."로 개인 회의실 링크를 등록해 주면, 그 링크로 예약 카드와 캘린더를 만들어요.');
+  const x=nextDate(slot);
+  if(S.zoomLink){const id=uid();const mid=((S.zoomLink.match(/\/j\/(\d+)/)||[])[1]||'').replace(/(\d{3})(\d{3,4})(\d{4})$/,'$1 $2 $3');
+    S.zooms[id]={title:'우리 팀 회의',start:x.getTime(),whenText:fmtDate(x),mid,pw:'링크에 포함',link:S.zoomLink,real:true};
+    addEvent({id,kind:'zoom',title:'우리 팀 회의 (줌)',start:x.getTime(),where:S.zoomLink,memo:`줌 링크: ${S.zoomLink}`,by:who});
+    S.meet.fmtDone='줌';remember({type:'decision',title:'다음 회의 · 줌',content:`${fmtDate(x)} · ${S.zoomLink}`,by:who,src:'줌 예약'});
+    return jsay(`줌 회의를 잡았어요. ${N()}명에게 링크를 공유했고, 캘린더에 넣으면 10분 전에 알림이 와요.`,{card:{kind:'zoom',id}},'sched');}const r=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join('');
   const mid=`8${r(2)} ${r(4)} ${r(4)}`;const id=uid();
   S.zooms[id]={title:'우리 팀 주간 회의',start:x.getTime(),whenText:fmtDate(x),mid,pw:r(6),link:`https://zoom.us/j/${mid.replace(/ /g,'')} (데모)`};
-  addEvent({id,kind:'zoom',title:'우리 팀 회의 (줌)',start:x.getTime(),where:S.zooms[id].link,memo:`회의 ID ${mid} / 암호 ${S.zooms[id].pw} (시연용 데모 링크)`});
+  addEvent({id,kind:'zoom',title:'우리 팀 회의 (줌)',start:x.getTime(),where:S.zooms[id].link,by:who,memo:`회의 ID ${mid} / 암호 ${S.zooms[id].pw} (시연용 데모 링크)`});
   S.meet.fmtDone='줌';remember({type:'decision',title:'다음 회의 · 줌',content:`${fmtDate(x)} · 회의 ID ${mid}`,by:who,src:'줌 예약'});
-  jsay(`줌 회의를 예약했어요. 6명에게 링크를 공유하고, 회의 10분 전에 다시 알려 드릴게요. 회의가 끝나면 녹음 대신 각자 메모를 받아 회의록을 정리해요.`,{card:{kind:'zoom',id}},'sched');
+  jsay(`줌 회의를 예약했어요. ${N()}명에게 링크를 공유하고, 회의 10분 전에 다시 알려 드릴게요. 회의가 끝나면 녹음 대신 각자 메모를 받아 회의록을 정리해요.`,{card:{kind:'zoom',id}},'sched');
 }
 function km(a,b){const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t;const h=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function startPlace(who){
   const slot=meetSlot();
-  const home=S.home||HOME;
-  const cands=PLACES.map(([name,st])=>{const per=MEMBERS.map(m=>({n:m.name,km:+km(STATIONS[home[m.name]],STATIONS[st]).toFixed(1)}));const mx=Math.max(...per.map(p=>p.km));const avg=per.reduce((a,p)=>a+p.km,0)/per.length;return {name,station:st,per,max:+mx.toFixed(1),avg:+avg.toFixed(1)}})
+  const home=S.home||HOME;const G=k=>STATIONS[k]||(S.geo||{})[k];
+  const ms=MEMBERS.filter(m=>home[m.name]&&G(home[m.name]));const miss=MEMBERS.filter(m=>!ms.includes(m)).map(m=>m.name);
+  if(ms.length<2) return jsay(`출발역을 아는 사람이 ${ms.length}명뿐이라 장소를 고를 수 없어요. 각자 "@인하비스 내 출발역 주안역"처럼 가까운 역을 알려 주세요.${miss.length?'\n아직 안 알려준 사람: '+miss.join(', '):''}`);
+  const pool=[...new Set([...Object.keys(STATIONS),...ms.map(m=>home[m.name])])];
+  const cands=pool.map(st=>{const name=st+' 근처';const per=ms.map(m=>({n:m.name,km:+km(G(home[m.name]),G(st)).toFixed(1)}));const mx=Math.max(...per.map(p=>p.km));const avg=per.reduce((a,p)=>a+p.km,0)/per.length;return {name,station:st,per,max:+mx.toFixed(1),avg:+avg.toFixed(1)}})
     .sort((a,b)=>a.max-b.max||a.avg-b.avg).slice(0,3);
-  const id=uid();S.polls[id]={title:`오프라인 만남 장소 투표${slot?' · '+fmtDate(nextDate(slot)):''}`,opts:cands.map(c=>c.name),cands,votes:{},place:true,slot};
+  const id=uid();S.polls[id]={title:`오프라인 만남 장소 투표${slot?' · '+fmtDate(nextDate(slot)):''}`,opts:cands.map(c=>c.name),cands,votes:{},place:true,slot,by:who};
   if(S.meet)S.meet.fmtDone='오프라인';
-  jsay(`6명 출발역(${MEMBERS.map(m=>m.name+' '+home[m.name]).join(', ')})을 기준으로, 가장 먼 사람의 거리가 제일 짧은 곳 3곳을 골랐어요. 한 사람만 멀리 오지 않게 하는 게 기준이에요. 4명 이상 고르면 확정할게요.${slot?'':'\n(아직 시간이 안 정해졌어요. 시간 투표도 같이 하면 좋아요.)'}`,{card:{kind:'place',id}},'sched');
+  jsay(`출발역(${ms.map(m=>m.name+' '+home[m.name]).join(', ')})을 기준으로, 가장 먼 사람의 거리가 제일 짧은 곳 3곳을 골랐어요. 한 사람만 멀리 오지 않게 하는 게 기준이에요. ${NEED()}명 이상 고르면 확정할게요.${miss.length?'\n(출발역을 안 알려준 '+miss.join(', ')+'님은 계산에서 빠졌어요.)':''}${slot?'':'\n(아직 시간이 안 정해졌어요. 시간 투표도 같이 하면 좋아요.)'}`,{card:{kind:'place',id}},'sched');
 }
-function setHome(t,who){
-  const st=Object.keys(STATIONS).find(k=>t.replace(/\s/g,'').includes(k));
-  if(!st) return jsay(`아직 모르는 역이에요. 시연판에서 고를 수 있는 역: ${Object.keys(STATIONS).join(', ')}`);
+async function setHome(t,who){
+  const raw=t.replace(/\s/g,'');let st=Object.keys(STATIONS).find(k=>raw.includes(k))||Object.keys(S.geo||{}).find(k=>raw.includes(k));
+  if(!st){const m=t.match(/([가-힣A-Za-z0-9]+역)/g)||[];const q=m.filter(x=>!/출발역|내출발역/.test(x)).pop();
+    if(q){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=kr&q='+encodeURIComponent(q));const j=await r.json();const c=j.find(x=>/station|railway|subway/.test((x.type||'')+(x.class||'')))||j[0];
+      if(c){S.geo=S.geo||{};S.geo[q]=[+(+c.lat).toFixed(4),+(+c.lon).toFixed(4)];st=q;}}catch(e){}}}
+  if(!st) return jsay('역 이름을 찾지 못했어요. "@인하비스 내 출발역 주안역"처럼 "역"까지 붙여 말해 주세요.');
   S.home=S.home||{...HOME};S.home[who]=st;save();
-  jsay(`${who}님 출발역을 ${st}으로 바꿨어요. 집 주소는 저장하지 않아요. 다음 장소 추천부터 반영할게요.`);
+  const missH=MEMBERS.filter(m=>!(S.home||{})[m.name]).map(m=>m.name);
+  jsay(`${who}님 출발역을 ${st}으로 바꿨어요. 집 주소는 저장하지 않아요. 다음 장소 추천부터 반영할게요.${missH.length?' 아직 '+missH.join(', ')+'님 출발역이 없어요.':' 이제 모두 출발역이 있어요.'}`);
 }
 function addEvent(ev){S.events=S.events||[];S.events=S.events.filter(e=>!(e.start===ev.start&&e.kind===ev.kind));S.events.push(ev);save();}
 function icsOf(evs){const p=n=>String(n).padStart(2,'0');const f=d=>{const x=new Date(d);return `${x.getUTCFullYear()}${p(x.getUTCMonth()+1)}${p(x.getUTCDate())}T${p(x.getUTCHours())}${p(x.getUTCMinutes())}00Z`};
-  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JARVIS//KO','X-WR-CALNAME:우리 팀 (JARVIS)'];
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//INHAVIS//KO','X-WR-CALNAME:우리 팀 (INHAVIS)'];
   evs.forEach(e=>{L.push('BEGIN:VEVENT',`UID:${e.id}@jarvis`,`DTSTAMP:${f(Date.now())}`,`DTSTART:${f(e.start)}`,`DTEND:${f(e.start+(e.kind==='off'?2:1)*36e5)}`,`SUMMARY:${e.title}`,`LOCATION:${e.where||''}`,`DESCRIPTION:${(e.memo||'').replace(/,/g,'\\,')}`,'BEGIN:VALARM',`TRIGGER:-PT${e.kind==='off'?60:10}M`,'ACTION:DISPLAY',`DESCRIPTION:${e.kind==='off'?'1시간 뒤 오프라인 회의, 출발 준비':'10분 뒤 줌 회의'}`,'END:VALARM','END:VEVENT')});
   L.push('END:VCALENDAR');return L.join('\r\n')}
 function dlIcs(evs,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsOf(evs)],{type:'text/calendar'}));a.download=name;a.click();}
@@ -518,10 +571,10 @@ function calGrid(y,m){const evs=S.events||[];const tasks=S.mem.filter(t=>t.type=
   return h+'</div>'}
 function downloadIcs(z){
   const p=n=>String(n).padStart(2,'0');const f=d=>{const x=new Date(d);return `${x.getUTCFullYear()}${p(x.getUTCMonth()+1)}${p(x.getUTCDate())}T${p(x.getUTCHours())}${p(x.getUTCMinutes())}00Z`};
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JARVIS//KO','BEGIN:VEVENT',`UID:${uid()}@jarvis`,`DTSTAMP:${f(Date.now())}`,`DTSTART:${f(z.start)}`,`DTEND:${f(z.start+36e5)}`,`SUMMARY:${z.title} (줌)`,`LOCATION:${z.link}`,`DESCRIPTION:회의 ID ${z.mid} / 암호 ${z.pw} (시연용 데모 링크)`,'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:10분 뒤 팀 회의','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//INHAVIS//KO','BEGIN:VEVENT',`UID:${uid()}@jarvis`,`DTSTAMP:${f(Date.now())}`,`DTSTART:${f(z.start)}`,`DTEND:${f(z.start+36e5)}`,`SUMMARY:${z.title} (줌)`,`LOCATION:${z.link}`,`DESCRIPTION:회의 ID ${z.mid} / 암호 ${z.pw} (시연용 데모 링크)`,'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:10분 뒤 팀 회의','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='team-meeting.ics';a.click();
 }
-const STOP=['자비스','뭐였지','뭐야','뭐지','알려줘','있어','필요해','어떻게','이번','우리','언제','얼마','얼마였지','얼마야','했지','하지','해야','되나','누구','어디'];
+const STOP=['인하비스','뭐였지','뭐야','뭐지','알려줘','있어','필요해','어떻게','이번','우리','언제','얼마','얼마였지','얼마야','했지','하지','해야','되나','누구','어디'];
 function tokens(s){return (s.match(/[가-힣A-Za-z0-9]{2,}/g)||[]).filter(w=>!STOP.includes(w))}
 function cover(qt,hay){if(!qt.length)return 0;let s=0;for(const w of qt){if(hay.includes(w))s+=1;else if(w.length>2&&hay.includes(w.slice(0,-1)))s+=.7}return s/qt.length}
 function answer(q,who,silent){
@@ -537,19 +590,25 @@ function answer(q,who,silent){
   }
   if(silent) return jsay('팀 기억에 없는 내용이에요. 지어내지 않을게요. 담당자에게 물어보기 어렵다면 "익명으로 전달해줘: …"로 팀에 질문만 올려 드릴 수 있어요.');
   remember({type:'qa',title:q.slice(0,30),content:'(답 없음) 담당자 확인 필요',by:who,src:'#'+chName()});
-  jsay(`팀 기억에는 아직 이 내용이 없어요. 모르는 걸 지어내지 않을게요.\n담당자에게 확인 요청을 남겼고, 답이 오면 "@자비스 기억해: …"로 알려주세요.`);
+  jsay(`팀 기억에는 아직 이 내용이 없어요. 모르는 걸 지어내지 않을게요.\n담당자에게 확인 요청을 남겼고, 답이 오면 "@인하비스 기억해: …"로 알려주세요.`);
 }
-function startCheckin(who){const id=uid();S.checkins[id]={ans:{}};jsay('이번 주 체크인이에요. 지난주 한 것 / 이번 주 할 것 / 막힌 것을 한 줄로 남겨주세요. 24시간 안에 응답이 없으면 한 번만 다시 알려드릴게요.',{card:{kind:'checkin',id}},'all');if(S.ch!=='all'){S.ch='all';renderAll();}}
-function startPoll(who){
+function startCheckin(who){const id=uid();S.checkins[id]={ans:{},by:who};jsay('이번 주 체크인이에요. 지난주 한 것 / 이번 주 할 것 / 막힌 것을 한 줄로 남겨주세요. 24시간 안에 응답이 없으면 한 번만 다시 알려드릴게요.',{card:{kind:'checkin',id}},'all');if(S.ch!=='all'){S.ch='all';renderAll();}}
+function startPoll(who,text=''){
+  const mine=[...text.matchAll(/([월화수목금토일])\s*(?:요일)?\s*(\d{1,2})(?::|시\s*)?(\d{2})?/g)].map(m=>`${m[1]} ${String(m[2]).padStart(2,'0')}:${m[3]||'00'}`);
+  if(TEAM||mine.length){
+    const opts=mine.length?[...new Set(mine)].slice(0,5):['수 19:00','목 20:00','금 18:00','토 14:00'];
+    const id=uid();S.polls[id]={title:'회의 시간 투표',opts,votes:{},by:who};
+    return jsay(`${mine.length?'말한 시간으로':'기본 후보로'} 투표를 열었어요. 가능한 시간을 골라 주세요. ${NEED()}명 이상 고르면 확정하고 하루 전에 안건을 보낼게요.\n다른 시간을 원하면 "@인하비스 회의 잡아줘 월 19:00 화 20:30"처럼 시간을 붙여 말해 주세요.`,{card:{kind:'poll',id}});
+  }
   const cnt={};Object.values(AVAIL).flat().forEach(s=>cnt[s]=(cnt[s]||0)+1);
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  const id=uid();S.polls[id]={title:'다음 주 회의 시간 투표',opts:top.map(([s,n])=>`${s} (가능 ${n}명)`),votes:{}};
-  jsay(`6명의 가능 시간을 겹쳐 봤어요. 가장 많이 겹치는 3개를 올릴게요. 4명 이상 고르면 확정하고 하루 전에 안건을 보낼게요.`,{card:{kind:'poll',id}});
+  const id=uid();S.polls[id]={title:'다음 주 회의 시간 투표',opts:top.map(([s,n])=>`${s} (가능 ${n}명)`),votes:{},by:who};
+  jsay(`${N()}명의 가능 시간을 겹쳐 봤어요. 가장 많이 겹치는 3개를 올릴게요. ${NEED()}명 이상 고르면 확정하고 하루 전에 안건을 보낼게요.`,{card:{kind:'poll',id}});
 }
 function startDecision(t,who){
   const m=t.replace(/결정.*$/,'').split(/vs|VS/).map(s=>s.trim()).filter(Boolean);
   const a=m[0]||'안 A',b=m[1]||'안 B';const id=uid();
-  S.polls[id]={title:`${a} vs ${b}`,opts:[a,b],votes:{},decision:true,rows:[['목표 적합','기존 팬 전환에 유리','신규 노출에 유리'],['근거','팀 기억: 쇼피 스토어 운영 중','라이브커머스 경험 있음'],['비용','광고비 필요','촬영 인력·시간 필요'],['위험','성과 측정 쉬움','초기 반응 불확실'],['마감 영향','바로 집행 가능','셋업 1~2주']]};
+  S.polls[id]={title:`${a} vs ${b}`,opts:[a,b],votes:{},decision:true,by:who,rows:[['목표 적합','기존 팬 전환에 유리','신규 노출에 유리'],['근거','팀 기억: 쇼피 스토어 운영 중','라이브커머스 경험 있음'],['비용','광고비 필요','촬영 인력·시간 필요'],['위험','성과 측정 쉬움','초기 반응 불확실'],['마감 영향','바로 집행 가능','셋업 1~2주']]};
   jsay(`두 안을 같은 기준으로 나란히 놓았어요. 표의 내용은 팀 기록과 일반 정보로 만든 초안이라, 틀린 칸은 고쳐 주세요. 결정은 투표로 팀이 해요.`,{card:{kind:'decision',id}});
 }
 function startSpar(who){
@@ -562,7 +621,7 @@ function addTask(t,who){
   const body=t.split(/할\s?일[:：]/)[1]||'';const owner=(body.match(/@([가-힣]{2,3})/)||[])[1]||who;
   const dm=body.match(/(\d{1,2})\/(\d{1,2})/);const due=dm?`2026-${dm[1].padStart(2,'0')}-${dm[2].padStart(2,'0')}`:'';
   const title=body.replace(/@[가-힣]{2,3}/,'').replace(/\d{1,2}\/\d{1,2}/,'').trim()||'새 할 일';
-  const D=864e5;const steps=STEP_TPL.map((t,i)=>{const o={t,done:false};if(due){const x=new Date(new Date(due)-(2-i)*2*D);o.due=`2026-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`}return o});
+  const D=864e5;const steps=STEP_TPL.map((t,i)=>{const o={t,done:false};if(due){const x=new Date(Math.max(new Date(new Date().toDateString()).getTime(),new Date(due+'T00:00')-(2-i)*2*D));o.due=`2026-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`}return o});
   remember({type:'task',title,content:'담당 '+owner,by:who,due,owner,steps,upd:Date.now(),status:'진행'});
   jsay(`할 일로 등록했어요. ${title} · 담당 ${owner}${due?` · 마감 ${dm[0]}`:''}\n"끝냈다/못 끝냈다"만 보이면 중간에 멈춘 걸 아무도 몰라요. 그래서 3단계로 쪼갰어요.\n${steps.map((s,i)=>`${i+1}. ${s.t}${s.due?' ~'+s.due.slice(5).replace('-','/'):''}`).join('\n')}\n단계마다 결과 한 줄을 남기고, 마지막은 다른 팀원이 검토해요. 쪼갠 단계는 ${owner}님이 고쳐도 돼요.`);
 }
@@ -573,7 +632,7 @@ function listTasks(){
 function weekly(){
   const c=k=>S.mem.filter(m=>m.type===k).length;
   const ck=Object.values(S.checkins).pop();const n=ck?Object.keys(ck.ans).length:0;
-  jsay(`이번 주 요약이에요.\n• 결정 ${c('decision')}건 · 자료 ${c('file')}건 · 팀 Q&A ${c('qa')}건\n• 체크인 ${n}/6 응답${n<6?` (미응답 ${MEMBERS.filter(m=>!(ck&&ck.ans[m.name])).map(m=>m.name).join(', ')})`:''}\n• 스파링 ${c('spar')}회\n팀 홈(노션)에도 같은 내용으로 정리해 둘게요.`);
+  jsay(`이번 주 요약이에요.\n• 결정 ${c('decision')}건 · 자료 ${c('file')}건 · 팀 Q&A ${c('qa')}건\n• 체크인 ${n}/${N()} 응답${n<N()?` (미응답 ${MEMBERS.filter(m=>!(ck&&ck.ans[m.name])).map(m=>m.name).join(', ')})`:''}\n• 스파링 ${c('spar')}회\n팀 홈(노션)에도 같은 내용으로 정리해 둘게요.`);
 }
 
 /* ============ 카드 상호작용 ============ */
@@ -581,31 +640,31 @@ document.addEventListener('click',e=>{
   const v=e.target.closest('[data-vote]');
   if(v){const p=S.polls[v.dataset.vote],i=+v.dataset.i,n=me().name;if(p.done)return;
     Object.keys(p.votes).forEach(k=>p.votes[k]=(p.votes[k]||[]).filter(x=>x!==n));(p.votes[i]=p.votes[i]||[]).push(n);
-    const w=Object.entries(p.votes).find(([k,a])=>a.length>=4);
+    const w=Object.entries(p.votes).find(([k,a])=>a.length>=NEED());
     if(w){p.done=p.opts[+w[0]];save();renderFeed();
       if(p.place){remember({type:'decision',title:'오프라인 만남 장소',content:p.done+(p.slot?' · '+fmtDate(nextDate(p.slot)):''),by:'팀',src:'장소 투표'});
         const cd=p.cands.find(c=>c.name===p.done);const slot=p.slot||meetSlot();
         if(slot){const x=nextDate(slot);const eid=uid();addEvent({id:eid,kind:'off',title:'우리 팀 오프라인 회의',start:x.getTime(),where:`${p.done} (${cd.station})`,station:cd.station,per:cd.per,memo:`지도: https://map.naver.com/p/search/${encodeURIComponent(cd.station)}`});
           jsay(`장소는 "${p.done}"로 확정했어요. 팀 캘린더에 넣었어요. 휴대폰 캘린더에도 추가해 두면 출발 1시간 전에 알림이 와요.`,{card:{kind:'offcal',id:eid}});}
         else jsay(`장소는 "${p.done}"로 확정했어요. 시간이 정해지면 팀 캘린더에 함께 넣을게요.`);}
-      else if(p.decision){remember({type:'decision',title:p.title,content:'팀 투표로 결정: '+p.done,by:'팀',src:'결정 카드'});jsay(`4명 이상이 골라서 "${p.done}"으로 결정됐어요. 이유와 함께 결정 로그에 남겼어요.`);}
+      else if(p.decision){remember({type:'decision',title:p.title,content:'팀 투표로 결정: '+p.done,by:'팀',src:'결정 카드'});jsay(`${NEED()}명 이상이 골라서 "${p.done}"으로 결정됐어요. 이유와 함께 결정 로그에 남겼어요.`);}
       else{remember({type:'decision',title:'다음 회의',content:p.done,by:'팀',src:'회의 투표'});jsay(`회의는 ${p.done.split(' (')[0]}로 확정했어요. 하루 전에 안건과 관련 자료를 보낼게요.`);askFormat(p.done.split(' (')[0]);}
     }else{save();renderFeed();}
     return;}
   const lv=e.target.closest('[data-lvote]');
   if(lv){const L=S.lead,n=me().name;if(L.done)return;Object.keys(L.votes).forEach(k=>L.votes[k]=L.votes[k].filter(x=>x!==n));(L.votes[lv.dataset.lvote]=L.votes[lv.dataset.lvote]||[]).push(n);
-    const w=Object.entries(L.votes).find(([k,a])=>a.length>=4);if(w){L.done=w[0];save();renderFeed();jsay(`${w[0]}님이 4표를 받았어요. 본인이 수락하면 팀장으로 확정할게요. (말하는 사람을 ${w[0]}님으로 바꿔 수락해 보세요)`,{},'all');}else{save();renderFeed();}return;}
+    const w=Object.entries(L.votes).find(([k,a])=>a.length>=NEED());if(w){L.done=w[0];save();renderFeed();jsay(`${w[0]}님이 ${NEED()}표를 받았어요. 본인이 수락하면 팀장으로 확정할게요. (말하는 사람을 ${w[0]}님으로 바꿔 수락해 보세요)`,{},'all');}else{save();renderFeed();}return;}
   const vo=e.target.closest('[data-lvol]');
   if(vo){const L=S.lead,n=me().name;if(!L.cands.includes(n)){L.cands.push(n);L.vol.push(n)}save();renderFeed();jsay(`${n}님이 팀장에 자원했어요. 후보에 넣었어요.`,{},'all');return;}
   const la=e.target.closest('[data-lacc]');
   if(la){const L=S.lead,n=me().name;if(n!==L.done){jsay(`수락은 ${L.done}님 본인만 할 수 있어요.`,{},'all');return}
-    if(la.dataset.lacc==='1'){L.ok=true;S.leader=n;remember({type:'decision',title:'팀장',content:`${n} (투표 4표 + 본인 수락)`,by:'팀',src:'팀장 투표'});save();renderAll();jsay(`${n}님이 팀장을 맡았어요. 자비스는 계속 7번째 팀원이고, 할 일이 멈추면 본인에게 먼저 묻고 그다음 팀장님께만 알려요. 팀장 추천 표는 이제 숨길게요.`,{},'all');}
+    if(la.dataset.lacc==='1'){L.ok=true;S.leader=n;remember({type:'decision',title:'팀장',content:`${n} (투표 ${NEED()}표 + 본인 수락)`,by:'팀',src:'팀장 투표'});save();renderAll();jsay(`${n}님이 팀장을 맡았어요. 인하비스는 계속 7번째 팀원이고, 할 일이 멈추면 본인에게 먼저 묻고 그다음 팀장님께만 알려요. 팀장 추천 표는 이제 숨길게요.`,{},'all');}
     else{L.cands=L.cands.filter(x=>x!==n);L.votes={};L.done=null;save();renderFeed();jsay(`${n}님이 사양했어요. 남은 후보로 다시 투표해요. 사양한 이유는 묻지 않아요.`,{},'all');}return;}
   const stp=e.target.closest('[data-step]');
   if(stp){e.preventDefault();const t=S.mem.find(m=>m.id===stp.dataset.step),i=+stp.dataset.i,n=me().name;
     const ow=t.steps[i].who||t.owner;if(n!==ow){jsay(`이 단계는 담당자 ${ow}님만 체크할 수 있어요. 대신 해 주면 기여 기록이 섞여요. 돕고 싶으면 ${ow}님에게 말하거나, 팀장이 "남은 단계 나누기"로 분담을 바꿀 수 있어요.`);return}
     const note=prompt(`"${t.steps[i].t}" 결과를 한 줄로 남겨 주세요 (파일명, 링크, 한 일)`);if(!note||!note.trim())return;
-    Object.assign(t.steps[i],{done:true,note:note.trim(),by:n});t.upd=Date.now();if(t.steps.every(x=>x.done))t.status='검토 대기';
+    Object.assign(t.steps[i],{done:true,note:note.trim(),by:n,doneAt:Date.now()});t.upd=Date.now();if(t.steps.every(x=>x.done))t.status='검토 대기';
     Object.values(S.flags).forEach(f=>{if(f.task===t.id&&f.stage==='nudge')f.stage='ok'});save();renderFeed();renderMem();
     jsay(`${n}님 "${t.title}" ${i+1}단계 완료: ${note.trim()}${t.status==='검토 대기'?`\n모든 단계가 끝났어요. 다른 팀원 1명이 검토해 주세요.`:''}`);return;}
   const rv=e.target.closest('[data-review]');
@@ -613,12 +672,12 @@ document.addEventListener('click',e=>{
     t.status='완료';t.reviewer=n;t.upd=Date.now();save();renderFeed();renderMem();jsay(`"${t.title}" 완료! ${t.owner}님이 하고 ${n}님이 검토했어요. 기여 기록에 두 사람 모두 남겼어요.`);return;}
   const ld=e.target.closest('[data-lead]');
   if(ld){const f=S.flags[ld.dataset.lead],n=me().name;if(n!==S.leader){jsay('이 버튼은 팀장만 누를 수 있어요.');return}
-    const t=S.mem.find(m=>m.id===f.task),who_=byName(f.who),act=ld.dataset.act;const sec=SEC[who_.id]||(SEC[who_.id]=[]);let msg='';
-    if(act==='talk'){f.done='1:1로 사정 듣기';sec.push({who:'자비스',t:now(),text:`팀장 ${n}님이 "${t.title}" 관련해서 10분만 편하게 이야기하고 싶대요. 혼내려는 게 아니라 사정을 듣고 일을 조정하려는 거예요.`});msg='본인에게 1:1 대화 요청만 보냈어요. 팀에는 공개하지 않아요.';}
-    if(act==='extend'){const x=new Date(new Date(t.due||Date.now()).getTime()+3*864e5);t.due=`2026-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;t.steps.forEach(s=>{if(!s.done&&s.due){const y=new Date(new Date(s.due).getTime()+3*864e5);s.due=`2026-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`}});f.done='마감 3일 연장';remember({type:'decision',title:t.title+' 마감 연장',content:'3일 연장 → '+t.due.slice(5).replace('-','/')+' (팀장 결정)',by:n,src:'팀장 결정'});sec.push({who:'자비스',t:now(),text:`"${t.title}" 마감이 3일 연장됐어요 (팀장 결정). 새 마감 ${t.due.slice(5).replace('-','/')}.`});msg='마감을 3일 늘리고 팀 기억에 남겼어요.';}
+    const t=S.mem.find(m=>m.id===f.task),who_=byName(f.who),act=ld.dataset.act;const sec=secArr(who_.name);let msg='';
+    if(act==='talk'){f.done='1:1로 사정 듣기';sec.push({who:'인하비스',t:now(),text:`팀장 ${n}님이 "${t.title}" 관련해서 10분만 편하게 이야기하고 싶대요. 혼내려는 게 아니라 사정을 듣고 일을 조정하려는 거예요.`});msg='본인에게 1:1 대화 요청만 보냈어요. 팀에는 공개하지 않아요.';}
+    if(act==='extend'){const x=new Date(new Date(t.due||Date.now()).getTime()+3*864e5);t.due=`2026-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;t.steps.forEach(s=>{if(!s.done&&s.due){const y=new Date(new Date(s.due).getTime()+3*864e5);s.due=`2026-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`}});f.done='마감 3일 연장';remember({type:'decision',title:t.title+' 마감 연장',content:'3일 연장 → '+t.due.slice(5).replace('-','/')+' (팀장 결정)',by:n,src:'팀장 결정'});sec.push({who:'인하비스',t:now(),text:`"${t.title}" 마감이 3일 연장됐어요 (팀장 결정). 새 마감 ${t.due.slice(5).replace('-','/')}.`});msg='마감을 3일 늘리고 팀 기억에 남겼어요.';}
     if(act==='split'){const load=MEMBERS.filter(m=>m.name!==f.who).map(m=>({n:m.name,c:S.mem.filter(x=>x.type==='task'&&x.owner===m.name&&x.status!=='완료').length})).sort((a,b)=>a.c-b.c)[0].n;const left=t.steps.filter(s=>!s.done);const mv=left.slice(0,Math.ceil(left.length/2));
-      mv.forEach(s=>{s.t+=` (→ ${load})`;s.who=load});const hs=SEC[byName(load).id]||(SEC[byName(load).id]=[]);hs.push({who:'자비스',t:now(),text:`팀장 ${n}님이 "${t.title}"의 ${mv.length}단계를 ${load}님께 나눠 맡겼어요. 할 일 보드에서 확인해 주세요. 어렵다면 여기서 팀장님께 말해 주세요.`});sec.push({who:'자비스',t:now(),text:`"${t.title}" 남은 단계 일부를 ${load}님과 나누게 됐어요 (팀장 결정). 나머지는 그대로 ${f.who}님 담당이에요.`});f.done=`남은 단계 일부를 ${load}님과 나누기`;remember({type:'decision',title:t.title+' 분담 조정',content:`${mv.map(s=>s.t).join(', ')} (팀장 결정)`,by:n,src:'팀장 결정'});msg=`할 일이 가장 적은 ${load}님과 남은 단계를 나눴어요. 두 사람 모두에게 알렸어요.`;}
-    if(act==='agenda'){f.done='다음 회의 안건';post('all','자비스',`다음 회의 안건에 추가: "${t.title}" 진행 상황과 분담 다시 보기 (팀장 요청)`);msg='누구 잘못인지 적지 않고, 진행 상황 안건으로만 올렸어요.';}
+      mv.forEach(s=>{s.t+=` (→ ${load})`;s.who=load});const hs=secArr(load);hs.push({who:'인하비스',t:now(),text:`팀장 ${n}님이 "${t.title}"의 ${mv.length}단계를 ${load}님께 나눠 맡겼어요. 할 일 보드에서 확인해 주세요. 어렵다면 여기서 팀장님께 말해 주세요.`});sec.push({who:'인하비스',t:now(),text:`"${t.title}" 남은 단계 일부를 ${load}님과 나누게 됐어요 (팀장 결정). 나머지는 그대로 ${f.who}님 담당이에요.`});f.done=`남은 단계 일부를 ${load}님과 나누기`;remember({type:'decision',title:t.title+' 분담 조정',content:`${mv.map(s=>s.t).join(', ')} (팀장 결정)`,by:n,src:'팀장 결정'});msg=`할 일이 가장 적은 ${load}님과 남은 단계를 나눴어요. 두 사람 모두에게 알렸어요.`;}
+    if(act==='agenda'){f.done='다음 회의 안건';post('all','인하비스',`다음 회의 안건에 추가: "${t.title}" 진행 상황과 분담 다시 보기 (팀장 요청)`);msg='누구 잘못인지 적지 않고, 진행 상황 안건으로만 올렸어요.';}
     t.upd=Date.now();saveSec();save();renderFeed();jsay(msg);return;}
   const fm=e.target.closest('[data-fmt]');
   if(fm){const id=fm.dataset.id;const m=msgsOf('sched').find(x=>x.card&&x.card.id===id);if(m){m.card.done=fm.dataset.fmt==='zoom'?'줌':'오프라인'}save();
@@ -630,7 +689,7 @@ document.addEventListener('click',e=>{
   const rm=e.target.closest('[data-remind]'); if(rm){const z=S.zooms[rm.dataset.remind];jsay(`⏰ 10분 뒤 회의예요. (${z.whenText})\n링크: ${z.link}\n회의 ID ${z.mid} · 암호 ${z.pw}\n오늘 안건: 지난주 막힌 것, 마감 임박 할 일`,{}, 'sched');return;}
   const ck=e.target.closest('[data-ck]');
   if(ck){const id=ck.dataset.ck,val=$('#ck_'+id).value.trim();if(!val)return;S.checkins[id].ans[me().name]=val;remember({type:'checkin',title:me().name+' 체크인',content:val,by:me().name});save();renderFeed();
-    if(Object.keys(S.checkins[id].ans).length===6)jsay('6명 모두 체크인 완료! 막힌 것만 모아서 회의 안건에 올릴게요.');return;}
+    if(Object.keys(S.checkins[id].ans).length===N())jsay('모두 체크인 완료! 막힌 것만 모아서 회의 안건에 올릴게요.');return;}
   const sp=e.target.closest('[data-sp]');
   if(sp){const id=sp.dataset.sp,s=S.spars[id];const ans=$('#sp_'+id).value.trim();if(!ans)return;const conf=+$('#spc_'+id).value;
     const ok=tokens(s.a).some(w=>ans.includes(w));
@@ -639,7 +698,7 @@ document.addEventListener('click',e=>{
     remember({type:'spar',title:`${s.part} · ${me().name}`,content:`${s.resText} (확신 ${conf})`,by:me().name,src:'스파링'});save();renderFeed();
     if(!ok)jsay(`${s.owner}님, ${s.part} 파트 핵심을 ${me().name}님에게 1분만 설명해 주세요. 3일 뒤 같은 유형으로 다시 낼게요.`);return;}
   const c=e.target.closest('[data-ch]'); if(c){S.ch=c.dataset.ch;save();renderAll();return;}
-  const m=e.target.closest('[data-m]'); if(m){S.me=m.dataset.m;save();renderSide();renderFeed();return;}
+  const m=e.target.closest('[data-m]'); if(m&&!TEAM){S.me=m.dataset.m;save();renderSide();renderFeed();return;}
   const tb=e.target.closest('[data-tab]'); if(tb){S.tab=tb.dataset.tab;save();renderMem();return;}
   const chip=e.target.closest('.chip'); if(chip&&!chip.textContent.startsWith('(')){onSend(chip.textContent);return;}
 });
@@ -651,7 +710,7 @@ async function handleFiles(files){
     if(S.ch!=='files'){S.ch='files';renderAll();}
     thinking(true);
     let summary;
-    const key=localStorage.getItem('jarvis_key');
+    const key=aiOn();
     try{
       if(key) summary=await aiSummarize(f);
       else if(/\.(txt|md|csv)$/i.test(f.name)){const t=(await f.text()).split(/\n/).map(s=>s.trim()).filter(Boolean);summary=t.slice(0,3).map((s,i)=>`${i+1}. ${s.slice(0,60)}`).join('\n');}
@@ -669,26 +728,29 @@ addEventListener('dragleave',e=>{if(e.target===$('#drop'))$('#drop').style.displ
 addEventListener('drop',e=>{e.preventDefault();$('#drop').style.display='none';handleFiles([...e.dataTransfer.files])});
 
 /* ============ AI 모드 (Claude API, 선택) ============ */
+function aiOn(){return TEAM?AIOK:!!localStorage.getItem('jarvis_key')}
 async function callClaude(messages,system){
+  if(TEAM){const r=await fetch(SB_URL+'/functions/v1/inhavis-ai',{method:'POST',headers:hdr(),body:JSON.stringify({system,messages,max_tokens:2000})});
+    if(!r.ok) throw new Error('AI '+r.status);const j=await r.json();return (j.content||[]).map(c=>c.text||'').join('');}
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':localStorage.getItem('jarvis_key'),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:localStorage.getItem('jarvis_model')||'claude-sonnet-4-5',max_tokens:900,system,messages})});
+    body:JSON.stringify({model:localStorage.getItem('jarvis_model')||'claude-sonnet-5-5',max_tokens:900,system,messages})});
   if(!r.ok) throw new Error('API '+r.status);
   const j=await r.json(); return j.content.map(c=>c.text||'').join('');
 }
-const SYS=()=>`너는 6명 우리 팀(GTEP 수출 프로젝트)의 7번째 팀원 JARVIS다. 팀원: ${MEMBERS.map(m=>m.name+'('+m.role+')').join(', ')}.
+const SYS=()=>`너는 ${N()}명 대학생 팀의 AI 팀원 INHAVIS(인하비스)다. 오늘은 ${new Date().toLocaleDateString('ko-KR')}이다. 팀원: ${MEMBERS.map(m=>m.name+'('+m.role+')').join(', ')}.
 규칙: 팀 기억에 근거해 짧고 담백한 한국어로 답한다. 근거가 있으면 출처를 밝히고, 없으면 지어내지 말고 모른다고 한다. 결정은 팀이 한다. 결과물을 대신 만들지 않고 정리·점검·연습을 돕는다.
 반드시 JSON으로만 답한다: {"reply":"...","source":"출처 또는 빈 문자열","remember":[{"type":"qa|decision|task|note","title":"...","content":"..."}]}
 팀 기억: ${JSON.stringify(S.mem.slice(-60).map(({type,title,content,by,date,src,due,owner})=>({type,title,content,by,date,src,due,owner})))}`;
 async function aiReply(text,who){
   // 비서 기능(투표·체크인·스파링 카드)은 같은 로직 사용, 질문·대화만 Claude로
-  const t=text.replace(/@?자비스/g,'');
+  const t=text.replace(/@?(인하비스|인비|inhavis|jarvis|자비스)/ig,'');
   if(/캘린더|달력|팀장|무임|점검|보드|진행\s?상황|24시간|체크인|회의.*(잡|일정)|vs|VS|스파링|할\s?일[:：]|줌|zoom|화상|오프라인|대면|만나|장소|출발/i.test(t)) return demoReply(text,who);
-  const hist=(S.msgs[S.ch]||[]).slice(-10).map(m=>({role:m.who==='자비스'?'assistant':'user',content:(m.who==='자비스'?'':m.who+': ')+m.text}));
+  const hist=(S.msgs[S.ch]||[]).slice(-10).map(m=>({role:m.who==='인하비스'?'assistant':'user',content:(m.who==='인하비스'?'':m.who+': ')+m.text}));
   if(hist.length&&hist[0].role==='assistant')hist.shift();
   const merged=[];for(const h of hist){if(merged.length&&merged[merged.length-1].role===h.role)merged[merged.length-1].content+='\n'+h.content;else merged.push(h)}
   const raw=await callClaude(merged.length?merged:[{role:'user',content:who+': '+text}],SYS());
   let o;try{o=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))}catch(e){o={reply:raw}}
-  (o.remember||[]).forEach(r=>remember({...r,by:who,src:'자비스 대화'}));
+  (o.remember||[]).forEach(r=>remember({...r,by:who,src:'인하비스 대화'}));
   jsay(o.reply||raw,o.source?{src:o.source}:{});
 }
 async function aiSummarize(f){
@@ -704,27 +766,95 @@ async function aiSummarize(f){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 $('#mic').onclick=()=>{if(!SR){alert('이 브라우저는 음성 입력을 지원하지 않아요 (크롬 권장)');return}
   if(rec){rec.stop();return}rec=new SR();rec.lang='ko-KR';rec.interimResults=false;$('#mic').classList.add('rec');
-  rec.onresult=e=>{const t=e.results[0][0].transcript;onSend(/자비스/.test(t)?t:'@자비스 '+t)};rec.onend=()=>{rec=null;$('#mic').classList.remove('rec')};rec.start();};
+  rec.onresult=e=>{const t=e.results[0][0].transcript;onSend(/인하비스/.test(t)?t:'@인하비스 '+t)};rec.onend=()=>{rec=null;$('#mic').classList.remove('rec')};rec.start();};
 
 /* ============ 기타 ============ */
 $('#send').onclick=()=>{onSend($('#inp').value);$('#inp').value=''};
 $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){onSend($('#inp').value);$('#inp').value=''}});
 $('#asSel').onchange=e=>{S.me=e.target.value;save();renderSide();renderFeed()};
 $('#btnReset').onclick=()=>{if(confirm('대화와 기억을 처음 상태로 되돌릴까요?')){S=fresh();save();boot();}};
-$('#btnExport').onclick=()=>{const md='# 팀 기억 (JARVIS)\n\n'+S.mem.map(m=>`- [${m.type}] **${m.title}**: ${m.content} (${m.by}, ${m.date}${m.src?', '+m.src:''})`).join('\n');
+$('#btnExport').onclick=()=>{const md='# 팀 기억 (INHAVIS)\n\n'+S.mem.map(m=>`- [${m.type}] **${m.title}**: ${m.content} (${m.by}, ${m.date}${m.src?', '+m.src:''})`).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='team-memory.md';a.click();};
 $('#btnKey').onclick=()=>{$('#kIn').value='';$('#mIn').value=localStorage.getItem('jarvis_model')||'';$('#modal').classList.add('on')};
 $('#kSave').onclick=()=>{if($('#kIn').value.trim())localStorage.setItem('jarvis_key',$('#kIn').value.trim());if($('#mIn').value.trim())localStorage.setItem('jarvis_model',$('#mIn').value.trim());$('#modal').classList.remove('on');renderMode()};
 $('#kClear').onclick=()=>{localStorage.removeItem('jarvis_key');$('#modal').classList.remove('on');renderMode()};
 $('#modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('on')};
 
+$('#notiBtn').onclick=async()=>{if(!window.Notification){alert('이 브라우저는 알림을 지원하지 않아요. 아이폰은 홈 화면에 추가한 뒤 열어야 알림이 돼요.');return}const p=await Notification.requestPermission();alert(p==='granted'?'알림을 켰어요. 앱이 열려 있을 때 새 메시지가 오면 알려 드려요.':'알림이 꺼져 있어요. 브라우저 설정에서 허용해 주세요.')};
 $('#memOpen').onclick=()=>$('.mem').classList.add('open');
 $('#memClose').onclick=()=>$('.mem').classList.remove('open');
+/* ============ 서버 동기화 (팀 모드) ============ */
+let VER=0,dirty=false,pushing=false,again=false,pushT=null,lastSeen=0;
+function hdr(x={}){return {apikey:SB_PUB,'x-inhavis-key':TKEY,'content-type':'application/json',...x}}
+async function rest(path,opt={}){const r=await fetch(SB_URL+'/rest/v1/'+path,{...opt,headers:hdr(opt.headers)});if(!r.ok)throw new Error('DB '+r.status);const t=await r.text();return t?JSON.parse(t):null}
+function netErr(e){console.warn(e);const b=$('#net');if(b){b.style.display='block';clearTimeout(b._t);b._t=setTimeout(()=>b.style.display='none',4000)}}
+const LOCALF=['ch','me','tab'];
+function shared(o){const c={...o};LOCALF.forEach(k=>delete c[k]);return c}
+function applyRemote(d){const keep={ch:S.ch,me:S.me,tab:S.tab};S={...fresh(),...d,...keep};}
+function mkey(x){return x&&typeof x==='object'?(x.id!=null?'i:'+x.id:'m:'+(x.who||'')+'|'+(x.t||'')+'|'+(x.text||JSON.stringify(x))):'p:'+JSON.stringify(x)}
+function mergeVal(r,l){
+  if(Array.isArray(r)&&Array.isArray(l)){const out=[...r],idx=new Map(r.map((x,i)=>[mkey(x),i]));l.forEach(x=>{const k=mkey(x);if(idx.has(k)){const i=idx.get(k);out[i]=mergeVal(out[i],x)}else{idx.set(k,out.length);out.push(x)}});return out}
+  if(r&&l&&typeof r==='object'&&typeof l==='object'){const o={...r};for(const k in l)o[k]=(k in r)?mergeVal(r[k],l[k]):l[k];return o}
+  return l===undefined?r:l}
+async function pushNow(){
+  if(pushing){again=true;return}pushing=true;
+  try{for(let i=0;i<5;i++){
+    const rows=await rest(`inhavis_state?id=eq.1&version=eq.${VER}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({data:shared(S),version:VER+1,updated_at:new Date().toISOString()})});
+    if(rows&&rows.length){VER=rows[0].version;dirty=false;break}
+    const cur=(await rest('inhavis_state?id=eq.1&select=data,version'))[0];applyRemote(mergeVal(cur.data||{},shared(S)));VER=cur.version;}
+  }catch(e){netErr(e)}
+  pushing=false;if(again){again=false;pushNow()}}
+function msgCount(){return Object.values(S.msgs||{}).reduce((a,v)=>a+v.length,0)}
+async function pull(){
+  if(!TEAM||dirty||pushing)return;
+  const cur=(await rest('inhavis_state?id=eq.1&select=data,version'))[0];
+  if(cur&&cur.version!==VER&&!dirty&&!pushing){const before=msgCount();applyRemote(cur.data||{});VER=cur.version;localStorage.setItem(KEY,JSON.stringify(S));renderAll();
+    if(msgCount()>before)notifyNew(before);}
+  const rows=await rest('inhavis_secret?select=id,data&order=id.asc');const arr=(rows||[]).map(r=>r.data);
+  if(JSON.stringify(arr)!==JSON.stringify(SEC[S.me]||[])){const grew=arr.length>(SEC[S.me]||[]).length;SEC[S.me]=arr;saveSec();if(S.ch==='secret')renderFeed();else if(grew){const n=$('#n_secret');if(n){n.style.display='inline';n.textContent='new'}}
+    if(grew&&document.hidden)sysNotify('INHAVIS 시크릿',arr[arr.length-1].text);}
+}
+function notifyNew(before){const all=Object.entries(S.msgs).flatMap(([ch,v])=>v.map(m=>({...m,ch})));const fresh_=all.slice(-(msgCount()-before)).filter(m=>m.who!==me().name);
+  fresh_.forEach(m=>{if(m.ch!==S.ch){const n=$('#n_'+m.ch);if(n){n.style.display='inline';n.textContent='new'}}});
+  const mine=fresh_.filter(m=>m.who==='인하비스'||new RegExp('@'+me().name).test(m.text)||document.hidden);
+  if(document.hidden&&mine.length)sysNotify('INHAVIS · '+(mine[mine.length-1].who==='인하비스'?'인하비스':mine[mine.length-1].who),mine[mine.length-1].text);}
+function sysNotify(t,b){try{if(window.Notification&&Notification.permission==='granted')new Notification(t,{body:String(b).slice(0,120),icon:'icon.png'})}catch(e){}}
+function autoCheck(){
+  if(!TEAM||!S.seeded)return;const nowT=Date.now();let changed=false;
+  // 마감 하루 전 알림 (하루 한 번)
+  S.reminded=S.reminded||{};
+  S.mem.filter(t=>t.type==='task'&&t.status!=='완료'&&t.due).forEach(t=>{const d=dleft(t.due);const k=t.id+':'+t.due+':'+d;
+    if((d===1||d===3)&&!S.reminded[k]){S.reminded[k]=1;changed=true;post('all','인하비스',`@${t.owner} "${t.title}" 마감이 ${d===1?'내일':'3일 뒤'}(${t.due.slice(5).replace('-','/')})예요. 남은 단계: ${stepsOf(t).filter(x=>!x.done).map(x=>x.t).join(', ')||'검토'}`)}});
+  // 멈춘 일 점검 (12시간마다)
+  if(!S.lastAudit||nowT-S.lastAudit>12*36e5){S.lastAudit=nowT;changed=true;audit('인하비스','sched',true);}
+  escalate('인하비스','sched',true);
+  if(changed)save();}
+async function bootTeam(){
+  $('#lock').style.display='grid';$('#lock').innerHTML='<div>INHAVIS 연결 중…</div>';
+  try{
+    const team=await rest('rpc/inhavis_team',{method:'POST',body:'{}'});
+    if(!team||!team.length)throw new Error('nokey');
+    MEMBERS=team.map((t,i)=>({id:'m'+(i+1),name:t.name,role:t.role||'팀원',color:COLORS[i%COLORS.length]}));
+    const myName=await rest('rpc/inhavis_me',{method:'POST',body:'{}'});
+    const cur=(await rest('inhavis_state?id=eq.1&select=data,version'))[0];
+    applyRemote(cur.data||{});VER=cur.version;S.me=byName(myName).id;
+    if(!S.seeded){S.seeded=true;S.msgs.all.push({who:'인하비스',text:`안녕하세요, ${MEMBERS.map(m=>m.name).join(', ')}님! 우리 팀 AI INHAVIS예요.\n누가 물어도 같은 팀 기억으로 답하고, 체크인·마감·회의 일정은 제가 먼저 챙길게요. 결정과 책임은 여러분 몫이에요.\n\n처음 할 일 3가지:\n1. 각자 "@인하비스 내 출발역 ○○역" (오프라인 만남용, 집 주소 대신 역만)\n2. "@인하비스 할 일: 할 일 이름 @이름 12/24"로 할 일 등록\n3. 모르는 건 #질문-인하비스, 혼자 묻고 싶은 건 🔒 시크릿`,t:now()});dirty=true;await pushNow();}
+    try{const ping=await fetch(SB_URL+'/functions/v1/inhavis-ai',{method:'POST',headers:hdr(),body:'{"ping":true}'}).then(r=>r.json());AIOK=!!ping.ai}catch(e){}
+    $('#lock').style.display='none';renderAll();await pull().catch(netErr);
+    setTimeout(autoCheck,2500);setInterval(autoCheck,10*60e3);
+    (function loop(){pull().catch(netErr).finally(()=>setTimeout(loop,document.hidden?(window.__fast?2000:15000):2500))})();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull().catch(netErr)});
+  }catch(e){
+    if(/nokey|DB 4/.test(e.message)){$('#lock').innerHTML='<div style="max-width:320px;text-align:center;line-height:1.6"><b style="color:var(--cy);letter-spacing:2px">INHAVIS</b><br><br>초대받은 링크로만 들어올 수 있어요.<br>팀에서 받은 링크를 다시 열어 주세요.<br><br><button class="btn" id="toDemo">체험판 보기</button></div>';$('#toDemo').onclick=()=>{localStorage.removeItem('inhavis_tkey');location.reload()};}
+    else{$('#lock').innerHTML='<div style="text-align:center">연결이 불안정해요. 잠시 후 다시 열어 주세요.<br><br><button class="btn" onclick="location.reload()">다시 시도</button></div>';}
+  }
+}
 function boot(){
+  if(TEAM){document.body.classList.add('team');return bootTeam();}
   if(!S.seeded){S.seeded=true;seedTasks();
-    S.msgs.all.push({who:'자비스',text:'안녕하세요, 우리 팀의 7번째 팀원 JARVIS예요.\n6명 누가 물어도 같은 기억으로 답하고, 체크인·마감·회의 일정은 제가 먼저 챙길게요. 결정과 책임은 여러분 몫이에요.\n\n(오른쪽 팀 기억의 항목들은 시연용 예시 데이터예요.)',t:now()});
-    S.msgs.ask.push({who:'서연',text:'@자비스 통관 서류에 원산지증명서 필요해?',t:'12/05 14:10'});
-    S.msgs.ask.push({who:'자비스',text:'싱가포르 FTA 특혜를 받으려면 필요해요. 담당 민수님이 발급 진행 중이에요.',t:'12/05 14:10',src:'12/05 #질문-자비스'});
+    S.msgs.all.push({who:'인하비스',text:'안녕하세요, 우리 팀의 7번째 팀원 INHAVIS예요.\n6명 누가 물어도 같은 기억으로 답하고, 체크인·마감·회의 일정은 제가 먼저 챙길게요. 결정과 책임은 여러분 몫이에요.\n\n(오른쪽 팀 기억의 항목들은 시연용 예시 데이터예요.)',t:now()});
+    S.msgs.ask.push({who:'서연',text:'@인하비스 통관 서류에 원산지증명서 필요해?',t:'12/05 14:10'});
+    S.msgs.ask.push({who:'인하비스',text:'싱가포르 FTA 특혜를 받으려면 필요해요. 담당 민수님이 발급 진행 중이에요.',t:'12/05 14:10',src:'12/05 #질문-인하비스'});
     save();}
   renderAll();
 }
